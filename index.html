@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TONG — Made by you, loved by you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Korean: 감탄로드 돋움 (Adobe Fonts kit) -->
+<script>
+  (function(d) {
+    var config = { kitId: 'yqe2pby', scriptTimeout: 3000, async: true },
+    h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+  })(document);
+</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="importmap">
@@ -16,13 +23,14 @@
 <style>
 :root{
   --top:#7E9A9E; --bot:#7FC9A1; --white:#fff; --ink:#1B2421; --pale:#DCE9D2; --eye:#77AD7C;
-  --big:"Big Shoulders Display", "Barlow Condensed", sans-serif;
-  --cond:"Barlow Condensed", "IBM Plex Sans KR", sans-serif;
-  --kr:"IBM Plex Sans KR", sans-serif;
+  --big:"Big Shoulders Display", "Barlow Condensed", "gamtanroad-dotum", "IBM Plex Sans KR", sans-serif;
+  --cond:"Barlow Condensed", "gamtanroad-dotum", "IBM Plex Sans KR", sans-serif;
+  --kr:"gamtanroad-dotum", "IBM Plex Sans KR", sans-serif;
   --line:rgba(255,255,255,.75);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--top);scroll-behavior:smooth}
+html{font-synthesis-weight:none}
 body{font-family:var(--cond);color:var(--white);background:var(--top);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 body.loading{overflow:hidden}
 a{color:inherit;text-decoration:none}
@@ -42,6 +50,7 @@ body.inpark #bgfix{background:linear-gradient(180deg,var(--psky1,#86B4D8),var(--
 body{position:relative}
 #glWrap{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1}
 body.glsync #gl{position:absolute;inset:auto;left:0;top:0;will-change:transform}
+body.glsync.glfix #gl{position:fixed}   /* while the SYSTEM section is pinned, the canvas stays put like the pinned text */
 .z2{position:relative;z-index:2}
 .z3{position:relative;z-index:3}
 
@@ -113,22 +122,12 @@ body.glsync #gl{position:absolute;inset:auto;left:0;top:0;will-change:transform}
 .cas-tabs .dot i{width:18px;height:18px;border-radius:50%;background:conic-gradient(#F7A3CF,#86E3A4,#FFA06A,#B9A8F0,#8FD3EA,#F7A3CF);display:block}
 .cas-panel .rule{font-size:14px;font-weight:600;color:var(--white);background:var(--ink);padding:5px 9px;margin:-2px 0 10px;line-height:1.35}
 .cas-panel .sub{font-weight:700;font-size:14px;letter-spacing:.05em;color:#6b7a73;margin:4px 0 2px}
-.pblk{margin:0 -6px 8px;padding:8px 10px 6px;border-left:4px solid}
-.pblk.body{background:#F3F5F4;border-color:#9AA8A1}
-.pblk.face{background:#E6F6EC;border-color:#3FAE6A}
-.pblk.limbs{background:#FCEAF3;border-color:#D9539A}
+.pblk{margin:0 0 6px;padding:8px 0 4px;border-top:1px solid #e4eae6}
+.pblk:first-child{border-top:0;padding-top:0}
 .pblk-h{display:flex;align-items:center;gap:7px;margin-bottom:2px}
-.pblk-h svg{width:20px;height:20px}
-.pblk.body svg{fill:#7d8b84}.pblk.face svg{fill:#2f9a58}.pblk.limbs svg{fill:#c43e86}
-.pblk-h b{font-weight:700;font-size:16px;letter-spacing:.05em}
-.pblk.face .pblk-h b{color:#23804a}.pblk.limbs .pblk-h b{color:#b0306f}
-.pblk-h span{font-family:var(--kr);font-size:11.5px;color:#6b7a73}
-.pblk.face input[type=range]::-webkit-slider-thumb{background:#3FAE6A}
-.pblk.limbs input[type=range]::-webkit-slider-thumb{background:#E07BB2}
-.pblk.face input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#23804a var(--p,50%),#cfe7d8 var(--p,50%))}
-.pblk.limbs input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#b0306f var(--p,50%),#f2d3e3 var(--p,50%))}
-.pblk.face input[type=range]::-moz-range-progress{background:#23804a}
-.pblk.limbs input[type=range]::-moz-range-progress{background:#b0306f}
+.pblk-h svg{width:18px;height:18px;fill:var(--ink)}
+.pblk-h b{font-weight:700;font-size:16px;letter-spacing:.03em}
+.pblk-h span{font-family:var(--kr);font-size:12px;color:#8a978f}
 .stepnav{display:grid;grid-template-columns:1fr 1.4fr;gap:6px;margin-top:12px}
 .stepnav button{padding:9px;border:1.5px solid var(--ink);font-weight:700;font-size:15px;letter-spacing:.04em}
 .stepnav button.k{background:var(--ink);color:var(--white)}
@@ -160,9 +159,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--p,50%),#dde5e0 var(--p,50%))}
 input[type=range]::-moz-range-track{height:3px;background:#dde5e0}
 input[type=range]::-moz-range-progress{height:3px;background:var(--ink)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bot);border:2.5px solid var(--ink);margin-top:-6.5px;transition:transform .2s}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ink);border:0;margin-top:-6px;transition:transform .2s}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35)}
-input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--bot);border:2.5px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ink);border:0}
 .pals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center}
 .pal{width:38px;height:38px;border-radius:50%;border:2.5px solid transparent;box-shadow:inset 0 0 0 2px #fff;transition:.15s}
 .pal.on{border-color:var(--ink)}
@@ -223,9 +222,25 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 
 #toCreate{height:100vh;height:100svh;position:relative;display:flex;align-items:center;border-top:1px solid var(--line);overflow:hidden}
 .tc-inner{display:flex;align-items:center;gap:3vw;padding:0 4.4vw;width:100%}
-#toCreate .giant{font-size:clamp(64px,11vw,190px);flex:1;white-space:normal;line-height:.92}
+#toCreate .giant{font-size:clamp(64px,11vw,190px);white-space:normal;line-height:.92}
+.tc-txt{flex:1;min-width:0}
+.kr-sub{font-family:var(--kr);font-size:clamp(17px,1.6vw,26px);color:var(--white);opacity:.92;margin-top:.6em;letter-spacing:.01em}
+.adopt-head{display:flex;align-items:flex-end;gap:2.4vw;flex-wrap:wrap}
+.adopt-head .kr-sub{margin:0 0 1.2vw}
+#nextStep small{display:block;font-family:var(--kr);font-size:12px;font-weight:400;opacity:.75;margin-top:1px;letter-spacing:0}
 .tc-go{width:clamp(90px,10vw,150px);aspect-ratio:1;border-radius:50%;background:var(--white);color:var(--ink);display:grid;place-items:center;font-family:var(--big);font-weight:900;font-size:clamp(40px,4.5vw,70px);flex:0 0 auto;transition:transform .4s cubic-bezier(.2,1.4,.4,1)}
 .tc-go:hover{transform:scale(1.08) translateX(6px)}
+.mnext{display:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;margin-left:-29px;border-radius:50%;
+  background:var(--white);color:var(--ink);box-shadow:0 10px 24px -10px rgba(27,36,33,.55);place-items:center;animation:floaty 1.8s ease-in-out infinite;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+.mnext svg{width:26px;height:26px;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.mnext.go svg{transform:rotate(-90deg)}
+.mnext.hide{opacity:0;pointer-events:none}
+@media (hover:none),(pointer:coarse){ .page[data-page="system"]:not([hidden]) .mnext{display:grid} body.loading .mnext{display:none} }
+.cas-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rnd{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:var(--white);color:var(--ink);font-family:var(--cond);font-weight:700;font-size:13.5px;letter-spacing:.06em;transition:transform .2s}
+.rnd:hover{transform:translateY(-2px)}
+#randomBtn .dice-i{width:16px;height:16px;flex:0 0 auto;transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+#randomBtn:hover .dice-i,#randomBtn:active .dice-i{transform:rotate(90deg)}
 .tc-bar{position:absolute;left:4.4vw;right:4.4vw;bottom:6vh;height:3px;background:rgba(255,255,255,.3)}
 .tc-bar i{position:absolute;inset:0;background:var(--white);transform-origin:left;transform:scaleX(0)}
 .page.slide{animation:slidein .85s cubic-bezier(.7,0,.2,1)}
@@ -339,7 +354,8 @@ footer img{height:clamp(30px,3vw,48px)}
   .chip{font-size:13px;padding:4px 8px}
   #lab{height:100svh}
   .cas-hint{display:none}
-  .cas-side{left:4vw;right:4vw;top:auto;bottom:74px;transform:none;flex-direction:column-reverse;gap:4px}
+  .cas-side{left:4vw;right:4vw;top:auto;bottom:16px;transform:none;flex-direction:column-reverse;gap:4px}
+  .cas-col{width:100%}
   .cas-tabs{flex-direction:row}
   .cas-tabs button{width:auto;flex:1;height:40px}
   .cas-tabs{width:100%}
@@ -395,9 +411,10 @@ footer img{height:clamp(30px,3vw,48px)}
   </div>
 </section>
 
+<button class="mnext" id="mNext" aria-label="다음"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <section id="toCreate" class="z2">
   <div class="tc-inner">
-    <div class="giant">CREATE YOURS</div>
+    <div class="tc-txt"><div class="giant">CREATE YOURS</div><div class="kr-sub">내 생명체 만들기</div></div>
     <a href="#create" class="tc-go"><span>→</span></a>
   </div>
   <div class="tc-bar"><i id="tcBar"></i></div>
@@ -413,11 +430,13 @@ footer img{height:clamp(30px,3vw,48px)}
       <button data-tab="stretch">02</button>
       <button data-tab="finish">03</button>
     </div>
+    <div class="cas-col">
+    <button class="rnd" id="randomBtn"><svg class="dice-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/></svg>RANDOM</button>
     <div class="cas-panel" id="casPanel">
-      <h4 id="casHead">SHAPE</h4>
+      <h4 id="casHead">모양</h4>
       <div data-pane="shape"><div class="shape-grid" id="shapeGrid"></div></div>
       <div data-pane="stretch" hidden></div>
-      <div data-pane="finish" hidden><div id="eyeSl"></div><div class="sub">COLOR</div><div class="pals" id="pals"></div>
+      <div data-pane="finish" hidden><div id="eyeSl"></div><div class="sub">색</div><div class="pals" id="pals"></div>
         <div class="cpick" id="cpick" hidden>
           <div class="cp-tg" id="cpTarget"><button data-t="body" class="on">몸 · 다리</button><button data-t="face">얼굴</button></div>
           <div class="cp-sv" id="cpSV"><i></i></div>
@@ -426,17 +445,17 @@ footer img{height:clamp(30px,3vw,48px)}
         </div></div>
       <div class="stepnav"><button id="prevStep">← BACK</button><button id="nextStep" class="k">NEXT →</button></div>
     </div>
+    </div>
   </div>
   <div class="cas-bottom">
     <div class="cas-moods" id="moods">
-      <button class="chip on" data-mood="basic">IDLE</button><button class="chip" data-mood="happy">HAPPY</button><button class="chip" data-mood="lazy">LAZY</button><button class="chip" data-mood="shy">SHY</button>
+      <button class="chip on" data-mood="basic">기본</button><button class="chip" data-mood="happy">신남</button><button class="chip" data-mood="lazy">느긋</button><button class="chip" data-mood="shy">수줍음</button>
     </div>
-    <div class="cas-acts"><button class="btn w" id="randomBtn">RANDOM</button><a class="btn k" href="#adopt" id="toAdopt">ADOPT ↘</a></div>
   </div>
 </section>
 
 <section id="adopt">
-  <div class="giant" style="font-size:clamp(90px,13vw,220px)">ADOPT</div>
+  <div class="adopt-head"><div class="giant" style="font-size:clamp(90px,13vw,220px)">ADOPT</div><div class="kr-sub">이름을 지어주고 데려가세요</div></div>
   <div class="adopt-grid">
     <div class="cert" id="cert">
       <div class="cert-photo"><img id="certImg" alt=""><span class="no" id="certNo">EXT-00000</span></div>
@@ -1028,19 +1047,23 @@ if (TOUCH) document.body.classList.add('glsync');
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=setupScene(renderer);
 const camera=new THREE.PerspectiveCamera(26,1,0.1,200); camera.position.set(0,0,10);
-let VW=1,VH=1,WV=1,HV=1,MOBILE=false;
-function resize(){
-  VW=innerWidth; VH=innerHeight; MOBILE=VW<900;
+let VW=1,VH=1,WV=1,HV=1,MOBILE=false, CH=1, CY=0.5, PXW=1, lastW=0, lastH=0;
+function resize(force){
+  // phones: the address bar slides in/out while scrolling and changes the height a little —
+  // re-allocating the canvas then is what made scrolling stutter, so small height changes are ignored
+  const w=innerWidth, h=innerHeight;
+  if (TOUCH && !force && w===lastW && Math.abs(h-lastH)<160){ VH=h; return; }
+  lastW=w; lastH=h; VW=w; VH=h; MOBILE=VW<900;
   OVER = TOUCH && curPage!=='park' ? Math.round(VH*0.2) : 0;    // extra canvas above/below so fast flicks don't show an empty edge
-  const H2=VH+2*OVER;
-  renderer.setSize(VW,H2,false); if (TOUCH){ GLC.style.width=VW+'px'; GLC.style.height=H2+'px'; }
-  camera.aspect=VW/H2; camera.fov=2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*H2/VH)); camera.updateProjectionMatrix();
-  if (typeof parkCam!=='undefined'){ parkCam.aspect=VW/H2; parkCam.updateProjectionMatrix(); }
-  HV=2*10*Math.tan(THREE.MathUtils.degToRad(13)); WV=HV*VW/VH;
+  CH=VH+2*OVER; CY=CH/2-OVER;                                     // canvas height, and where its centre sits on screen
+  renderer.setSize(VW,CH,false); if (TOUCH){ GLC.style.width=VW+'px'; GLC.style.height=CH+'px'; }
+  HV=2*10*Math.tan(THREE.MathUtils.degToRad(13)); PXW=HV/VH; WV=VW*PXW;
+  camera.aspect=VW/CH; camera.fov=2*THREE.MathUtils.radToDeg(Math.atan(CH*PXW/20)); camera.updateProjectionMatrix();
+  if (typeof parkCam!=='undefined'){ parkCam.aspect=VW/CH; parkCam.updateProjectionMatrix(); }
   fitAll();
 }
 // screen px -> world (z=0)
-const sx=x=>(x/VW-0.5)*WV, sy=y=>(0.5-y/VH)*HV, px=p=>p/VH*HV;
+const sx=x=>(x-VW/2)*PXW, sy=y=>(CY-y)*PXW, px=p=>p*PXW;
 
 /* ============ FIT TEXT ============ */
 function fitAll(){
@@ -1051,7 +1074,7 @@ function fitAll(){
     const w=el.firstElementChild.getBoundingClientRect().width; if (w>0) el.style.fontSize=(100*avail/w*0.965)+'px';
   });
 }
-addEventListener('resize',resize);
+addEventListener('resize',()=>resize());
 
 /* ============ SILHOUETTES (front view, by rule) ============ */
 function pathOf(pts){ return 'M'+pts.map(p=>`${p.x.toFixed(3)} ${(-p.y).toFixed(3)}`).join('L')+'Z'; }
@@ -1115,6 +1138,21 @@ const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
 function scrollToY(y){ scrollTo({top:clamp(y,0,maxScroll()),behavior:'smooth'}); }
 function scrollToEl(el){ scrollToY(el.getBoundingClientRect().top+scrollY); }
 let lastWheel=0;
+// phones: stops = top, each of the 6 SYSTEM steps, then CREATE YOURS; the arrow jumps to the next one
+function sysStops(){
+  const top=v=>v+scrollY, r=secSys.getBoundingClientRect(), len=r.height-VH, st=[0];
+  for (let i=0;i<6;i++) st.push(top(r.top)+len*(i+0.35)/6);
+  st.push(top($('#toCreate').getBoundingClientRect().top));
+  return st;
+}
+$('#mNext').addEventListener('click',()=>{
+  if (scrollY >= maxScroll()-4){ location.hash='create'; return; }
+  const y=sysStops().find(v=>v>scrollY+12); scrollToY(y==null?maxScroll():y);
+});
+// phones: at the very bottom, swiping up twice also goes on to CREATE (like the mouse wheel on desktop)
+{ let ty=null; addEventListener('touchstart',e=>{ ty=e.touches[0].clientY; },{passive:true});
+  addEventListener('touchend',e=>{ if (ty==null || curPage!=='system') return; const dy=e.changedTouches[0].clientY-ty; ty=null;
+    if (dy<-50 && scrollY>=maxScroll()-4){ over=Math.min(over+3.2,OVER_MAX+1); if (over>OVER_MAX){ over=0; location.hash='create'; } } },{passive:true}); }
 addEventListener('wheel',e=>{
   if (document.body.classList.contains('loading')){ e.preventDefault(); return; }
   if (curPage!=='system' || e.deltaY<=0 || scrollY < maxScroll()-2) return;
@@ -1134,7 +1172,7 @@ function showPage(p, jumpTo){
     if (from==='system' && p==='create'){ const el=$('.page[data-page="create"]'); void el.offsetWidth; el.classList.add('slide'); }
     $$('.nav [data-page]').forEach(a=>a.classList.toggle('on',a.dataset.page===p));  // pet page: none on
     $('#foot').hidden = p==='system' || p==='pet' || p==='park';
-    document.body.classList.toggle('inpark', p==='park'); if (TOUCH) resize();
+    document.body.classList.toggle('inpark', p==='park'); if (TOUCH) resize(true);
     if (p==='park') enterPark(); else netLeave();
     scrollTo(0,0);
     requestAnimationFrame(()=>{ fitAll(); if (p==='create' && typeof goStep==='function' && pet.stage===5 && curTab==='shape') {} });
@@ -1243,9 +1281,9 @@ pad.addEventListener('pointercancel',()=>drag.on=false);
 $$('#moods [data-mood]').forEach(b=>b.addEventListener('click',()=>{ $$('#moods [data-mood]').forEach(x=>x.classList.toggle('on',x===b)); pet.setMood(b.dataset.mood); pet.calm = b.dataset.mood==='basic'?1:0; pet.poke(0.5); }));
 
 const CONTROLS=[
-  ['FACE',[['faceLen','LENGTH',1.2,3.2,0.05],['faceThick','THICKNESS',0.2,0.85,0.01],['faceRound','ROUND',0,1,0.01]]],
-  ['LIMBS',[['limbLen','LENGTH',1.2,4.8,0.05],['limbThick','THICKNESS',0.1,0.8,0.01],['limbRound','ROUND',0,1,0.01],['wiggle','WIGGLE',0,1,0.01]]],
-  ['BODY · EYES',[['bodySoft','SOFTNESS',0,1,0.01],['eyeSize','EYE SIZE',0.05,0.4,0.005],['eyeSpread','EYE SPREAD',0,0.4,0.005]]],
+  ['FACE',[['faceLen','길이',1.2,3.2,0.05],['faceThick','두께',0.2,0.85,0.01],['faceRound','둥글기',0,1,0.01]]],
+  ['LIMBS',[['limbLen','길이',1.2,4.8,0.05],['limbThick','두께',0.1,0.8,0.01],['limbRound','둥글기',0,1,0.01],['wiggle','꼬불꼬불',0,1,0.01]]],
+  ['BODY · EYES',[['bodySoft','말랑함',0,1,0.01],['eyeSize','눈 크기',0.05,0.4,0.005],['eyeSpread','눈 사이',0,0.4,0.005]]],
 ];
 const sl=([k,l,mi,ma,st])=>`<label class="slider"><span class="sl-top"><span>${l}</span><output id="o-${k}"></output></span><input type="range" min="${mi}" max="${ma}" step="${st}" data-k="${k}"></label>`;
 const C=Object.fromEntries(CONTROLS.flatMap(([,items])=>items.map(it=>[it[0],it])));
@@ -1255,13 +1293,13 @@ const ICO={
   limbs:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6" rx="1.5" opacity=".35"/><rect x="2" y="10" width="20" height="4" rx="2"/><rect x="10" y="2" width="4" height="20" rx="2"/></svg>'};
 const blk=(part,title,sub,keys,extra='')=>`<div class="pblk ${part}" data-part="${part}"><div class="pblk-h">${ICO[part]}<b>${title}</b><span>${sub}</span></div>${keys.map(k=>sl(C[k])).join('')}${extra}</div>`;
 $('[data-pane="stretch"]').innerHTML=
-  blk('body','BODY','몸통',['bodySoft'])+
-  blk('face','HEAD','얼굴 · 앞뒤로 꽂힌 부품',['faceLen','faceThick','faceRound'])+
-  blk('limbs','LIMBS','다리 · 정면으로 꽂힌 부품',['limbLen','limbThick','limbRound','wiggle'],'<label class="tgl" style="margin-top:4px"><input type="checkbox" id="standToggle" checked><span>STAND</span></label>');
-$('#eyeSl').innerHTML=blk('face','EYES','얼굴 끝에 달린 눈',['eyeSize','eyeSpread']);
+  blk('body','몸통','가운데 본체',['bodySoft'])+
+  blk('face','얼굴','앞뒤로 꽂힌 부품',['faceLen','faceThick','faceRound'])+
+  blk('limbs','다리','정면으로 꽂힌 부품',['limbLen','limbThick','limbRound','wiggle'],'<label class="tgl" style="margin-top:4px"><input type="checkbox" id="standToggle" checked><span>서 있기</span></label>');
+$('#eyeSl').innerHTML=blk('face','눈','얼굴 끝에 달린 눈',['eyeSize','eyeSpread']);
 $$('.pblk').forEach(b=>{ const f=()=>pet.highlight(b.dataset.part); b.addEventListener('pointerenter',f); b.addEventListener('input',f); b.addEventListener('pointerdown',f); });
 
-const STEPS_C=['shape','stretch','finish'], STAGE_OF={shape:0,stretch:3,finish:5}, TAB_NAME={shape:'SHAPE',stretch:'BODY · LIMBS',finish:'EYES · COLOR'};
+const STEPS_C=['shape','stretch','finish'], STAGE_OF={shape:0,stretch:3,finish:5}, TAB_NAME={shape:'모양',stretch:'몸 · 다리',finish:'눈 · 색'};
 const VIEW={0:[-0.3,0.15],2:[-0.1,0.12],3:[-0.55,0.3],5:[-0.55,0.3]};
 let curTab='shape';
 function goStep(t){
@@ -1269,7 +1307,7 @@ function goStep(t){
   $$('#casTabs [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
   $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);
   $('#casHead').textContent=TAB_NAME[t];
-  $('#prevStep').disabled=i===0; $('#nextStep').textContent= i===STEPS_C.length-1 ? 'ADOPT ↘' : 'NEXT →';
+  $('#prevStep').disabled=i===0; $('#nextStep').innerHTML= i===STEPS_C.length-1 ? 'ADOPT ↘<small>입양하기</small>' : 'NEXT →';
   const st=STAGE_OF[t]; clearTimeout(goStep.t1); clearTimeout(goStep.t2);
   if (st===3 && pet.stage<2){
     // extrude -> clones appear -> pierce, automatically
@@ -1373,7 +1411,6 @@ function updateCert(){
 }
 function unstamp(){ if (adopted){ adopted=false; $('#stamp').classList.remove('on'); $('#qrBox').hidden=true; } }
 function photo(){ $('#certImg').src=snapshot(); }
-$('#toAdopt').addEventListener('click',()=>{ if (curTab!=='finish') goStep('finish'); unstamp(); updateCert(); });
 $('#dice').addEventListener('click',()=>{ $('#petName').value=NAMES[Math.floor(Math.random()*NAMES.length)]; unstamp(); updateCert(); });
 ['#petName','#ownerName'].forEach(s=>$(s).addEventListener('input',()=>{ unstamp(); updateCert(); }));
 const store={ get(){ try{ return JSON.parse(localStorage.getItem('tong-archive')||'[]'); }catch{ return []; } }, set(v){ try{ localStorage.setItem('tong-archive',JSON.stringify(v)); }catch{} } };
@@ -2016,7 +2053,7 @@ $('#parkPage').addEventListener('dblclick', e => { if (!e.target.closest('button
 $('#parkPage').addEventListener('click', e => {
   if (e.target.closest('button,a,#joy,.pcol')) return;
   if (camDrag.moved >= 6) return;   // that was a drag, not a tap
-  const ndc = new THREE.Vector2(e.clientX / VW * 2 - 1, -(e.clientY / VH) * 2 + 1); ray.setFromCamera(ndc, parkCam);
+  const ndc = new THREE.Vector2(e.clientX / VW * 2 - 1, -(e.clientY / CH) * 2 + 1); ray.setFromCamera(ndc, parkCam);
   const hit = new THREE.Vector3(); if (ray.ray.intersectPlane(groundPlane, hit)) tapTarget = [hit.x, hit.z];
 });
 addEventListener('wheel', e => { if (curPage !== 'park' || (e.target.closest && e.target.closest('.pcol'))) return; e.preventDefault();
@@ -2260,7 +2297,7 @@ function parkUpdate(dt, t) {
   { const d = Math.hypot(player.x, player.z), pp = $('#portalPrompt');
     if (d > 2.6) portalArmed = true;
     pp.classList.toggle('on', d < 3.2 && !portalGoing);
-    if (d < 3.4) { const w = new THREE.Vector3(0, 3.6, 0); w.project(parkCam); pp.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * VH}px) translate(-50%,-100%)`; }
+    if (d < 3.4) { const w = new THREE.Vector3(0, 3.6, 0); w.project(parkCam); pp.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * CH}px) translate(-50%,-100%)`; }
     if (portalArmed && !portalGoing && d < 1.25 && !player.sit) { portalGoing = true; player.c.hop(); player.c.poke(1.2);
       document.body.classList.add('pwarp'); setTimeout(() => { location.hash = 'archive'; player.x = 0; player.z = 4.2; player.vx = player.vz = 0; player.heading = Math.PI; tapTarget = null; portalArmed = false; }, 650); setTimeout(() => { document.body.classList.remove('pwarp'); portalGoing = false; }, 1300); } }
   // bench prompt
@@ -2268,12 +2305,12 @@ function parkUpdate(dt, t) {
     sp.classList.toggle('on', !!bn || !!player.sit); sbtn.classList.toggle('on', !!bn || !!player.sit);
     sp.innerHTML = player.sit ? '<b>F</b> 일어나기' : '<b>F</b> 앉기'; sbtn.textContent = player.sit ? '일어나기' : '앉기';
     const ref = player.sit ? player : bn;
-    if (ref) { const w = new THREE.Vector3(ref.x ?? 0, 1.6, ref.z ?? 0); w.project(parkCam); sp.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * VH}px) translate(-50%,-100%)`; } }
+    if (ref) { const w = new THREE.Vector3(ref.x ?? 0, 1.6, ref.z ?? 0); w.project(parkCam); sp.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * CH}px) translate(-50%,-100%)`; } }
   // action prompt over the nearest friend
   { const f = !player.inter && nearestFriend(), pe = $('#pPrompt'), sb = $('#socialBtns');
     pe.classList.toggle('on', !!f); sb.classList.toggle('on', !!f);
     if (f) { const w = new THREE.Vector3(); f.wrap.localToWorld(w.set(0, f.c.size.y * 1.15, 0)); w.project(parkCam);
-      pe.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * VH - 30}px) translate(-50%,-100%)`; } }
+      pe.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * CH - 30}px) translate(-50%,-100%)`; } }
   // name tags: player + creatures near the player
   const v = new THREE.Vector3();
   for (const o of actors) {
@@ -2281,7 +2318,7 @@ function parkUpdate(dt, t) {
     o.tag.classList.toggle('on', near);
     if (!near) continue;
     o.wrap.localToWorld(v.set(0, o.c.size.y * 1.15, 0)); v.project(parkCam);
-    o.tag.style.transform = `translate(${(v.x + 1) / 2 * VW}px,${(1 - v.y) / 2 * VH}px) translate(-50%,-100%)`;
+    o.tag.style.transform = `translate(${(v.x + 1) / 2 * VW}px,${(1 - v.y) / 2 * CH}px) translate(-50%,-100%)`;
   }
 }
 
@@ -2289,7 +2326,7 @@ function parkUpdate(dt, t) {
 const vis=el=>{ const r=el.getBoundingClientRect(); return clamp((Math.min(r.bottom,VH)-Math.max(r.top,0))/VH,0,1); };
 const W={sys:0,lab:0}; let sysScale=1, labScale=1; const labAnc={x:0,y:0.5};
 const secSys=$('#sys'), secLab=$('#lab'), secAdopt=$('#adopt');
-const DOM={tcBar:$('#tcBar'), ticks:$$('#ticks b'), pin:$('.pin'), arcModal:$('#arcModal'), tickKey:''};
+const DOM={mNext:$('#mNext'), mEnd:null, tcBar:$('#tcBar'), ticks:$$('#ticks b'), pin:$('.pin'), arcModal:$('#arcModal'), tickKey:''};
 let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now; dt0=dt; const t=now/1000;
@@ -2297,6 +2334,7 @@ function loop(now){
   mouse.x=lerp(mouse.x,mouse.tx,1-Math.exp(-dt*4)); mouse.y=lerp(mouse.y,mouse.ty,1-Math.exp(-dt*4));
   cursor.x=lerp(cursor.x,cursor.tx,1-Math.exp(-dt*20)); cursor.y=lerp(cursor.y,cursor.ty,1-Math.exp(-dt*20));
   cursor.s=lerp(cursor.s,cursor.ts,1-Math.exp(-dt*12));
+  if (TOUCH && curPage==='system'){ const atEnd=scrollY>=maxScroll()-4; if (atEnd!==DOM.mEnd){ DOM.mEnd=atEnd; DOM.mNext.classList.toggle('go',atEnd); } }
   if (!TOUCH) cursor.el.style.transform=`translate3d(${cursor.x}px,${cursor.y}px,0) scale(${cursor.s})`;
 
   // hero creatures follow their grid cells
@@ -2322,6 +2360,7 @@ function loop(now){
     if (vSys>0) setSysStep(step); const loc=p*6-step;
     const key=step+':'+Math.round(loc*60); if (key!==DOM.tickKey){ DOM.tickKey=key; DOM.ticks.forEach((b,i)=>b.style.transform=`scaleX(${i<step?1:i===step?loc:0})`); } }
   const pinR=DOM.pin.getBoundingClientRect();
+  let glFix=false; if (TOUCH && curPage==='system'){ const sr=secSys.getBoundingClientRect(); glFix = sr.top<0 && sr.bottom>pinR.height+0.5; }
   sysWrap.visible=pinR.bottom>0 && pinR.top<VH;
   if (sysWrap.visible){
     const kk=1-Math.exp(-dt*6);
@@ -2402,13 +2441,13 @@ function loop(now){
     if (renderer.toneMapping!==THREE.ACESFilmicToneMapping) renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.render(scene,camera);
   }
-  if (TOUCH) GLC.style.transform=`translate3d(0,${scrollY-OVER}px,0)`;   // pin the canvas to where the page is now
+  if (TOUCH){ if (glFix!==DOM.glFix){ DOM.glFix=glFix; document.body.classList.toggle('glfix',glFix); } GLC.style.transform=`translate3d(0,${glFix?-OVER:scrollY-OVER}px,0)`; }   // pin the canvas to where the page is now
   requestAnimationFrame(loop);
 }
 
 renderSysShapes(); setSysStep(0); syncUI(); renderArchive(); updateCert();
 showPage(location.hash.slice(1));
-resize();
+resize(true);
 document.fonts && document.fonts.ready.then(fitAll);
 setTimeout(fitAll,600);
 requestAnimationFrame(loop);
