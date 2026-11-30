@@ -333,6 +333,7 @@ body.pwarp::after{opacity:1;transition:opacity .55s ease-in}
 .ptag.net::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#2FBF71;margin-right:6px;vertical-align:1px}
 /* qr + pet page */
 .qrbox[hidden]{display:none!important}
+#adoptBtn.done{background:transparent;color:var(--ink);border:1.5px solid var(--ink);cursor:default}
 .qrbox{display:flex;align-items:center;gap:14px;margin-top:6px;padding-top:12px;border-top:1.5px solid var(--ink)}
 #qr{width:118px;height:118px;flex:0 0 auto;background:#fff}
 #qr svg,#qr img{width:100%;height:100%;display:block}
@@ -514,7 +515,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
     <form class="form box" id="adoptForm" autocomplete="off">
       <div><label for="petName">NAME</label><div class="rowi"><input id="petName" maxlength="8" placeholder="이름"><button type="button" class="dice" id="dice">↻</button></div></div>
       <div><label for="ownerName">OWNER</label><input id="ownerName" maxlength="10" placeholder="보호자"></div>
-      <button type="submit" class="btn k" style="margin-top:8px">ADOPT</button>
+      <button type="submit" class="btn k" id="adoptBtn" style="margin-top:8px">ADOPT</button>
       <div class="qrbox" id="qrBox" hidden><div id="qr"></div><div><b>SCAN</b><span>폰으로 데려가기</span></div></div>
     </form>
   </div>
@@ -1506,7 +1507,7 @@ const NAMES=['몽이','뿌뿌','동동','말랑','통통','꼬물','보들','젤
 function hash(s){ let h=2166136261; for (let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
 const today=()=>{ const d=new Date(); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`; };
 let adopted=false;
-function updateCert(){
+function updateCert(){ try{ adoptBtnSync(); }catch{}
   const R=rule(state.shape), name=$('#petName').value.trim();
   $('#certName').textContent=name||'—';
   $('#certShape').textContent=SH_EN[state.shape];
@@ -1516,7 +1517,7 @@ function updateCert(){
   $('#certDate').textContent=today();
   $('#certNo').textContent='EXT-'+String(hash(JSON.stringify(state)+name)%100000).padStart(5,'0');
 }
-function unstamp(){ if (adopted){ adopted=false; $('#stamp').classList.remove('on'); $('#qrBox').hidden=true; } }
+function unstamp(){ if (adopted){ adopted=false; $('#stamp').classList.remove('on'); $('#qrBox').hidden=true; } try{ adoptBtnSync(); }catch{} }
 function photo(){ $('#certImg').src=snapshot(); }
 $('#dice').addEventListener('click',()=>{ $('#petName').value=NAMES[Math.floor(Math.random()*NAMES.length)]; unstamp(); updateCert(); });
 ['#petName','#ownerName'].forEach(s=>$(s).addEventListener('input',()=>{ unstamp(); updateCert(); }));
@@ -1648,8 +1649,16 @@ function renderArchive(){
 }
 function thumb(src){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=240; c.getContext('2d').drawImage(im,0,0,240,240); res(c.toDataURL('image/png')); }; im.src=src; }); }
 const toast=m=>{ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2000); };
+// one creature can only be adopted once: same shape + numbers + colours = same creature (the name doesn't matter)
+const petLook=p=>p?[p.shape,p.palette,p.body,p.face,(+p.seed)|0].concat(PKEYS.map(k=>Math.round((+p[k]||0)*100))).join('|'):'';
+const alreadyAdopted=()=>{ const me=petLook(state); return archive.some(a=>a.p && petLook(a.p)===me); };
+function adoptBtnSync(){ const done=alreadyAdopted(), b=$('#adoptBtn'); b.classList.toggle('done',done); b.textContent=done?'ADOPTED ✓':'ADOPT'; }
+let adopting=false;
 $('#adoptForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  if (adopting) return;   // double-click guard
+  if (alreadyAdopted()){ toast('이미 입양한 친구예요 · 모양이나 색을 바꾸면 새로 입양할 수 있어요'); return; }
+  adopting=true; setTimeout(()=>adopting=false,1500);
   if (!$('#petName').value.trim()) $('#petName').value=NAMES[Math.floor(Math.random()*NAMES.length)];
   const name=$('#petName').value.trim();
   photo();
@@ -1657,7 +1666,7 @@ $('#adoptForm').addEventListener('submit',async e=>{
   const R0=rule(state.shape);
   archive.unshift({name, img:await thumb($('#certImg').src), owner:$('#ownerName').value.trim(), date:today(), no:$('#certNo').textContent, shape:state.shape, clones:R0.clones, eyes:R0.eyes, size:cm(), p:{...state}, stand:pet.stand, mood:pet.moodKey, ry:drag.ry, rx:drag.rx}); archive=archive.slice(0,24); store.set(archive); renderArchive();
   showQR(archive[0]);
-  toast(`${name} — ADOPTED`);
+  toast(`${name} — ADOPTED`); adoptBtnSync();
   const mineNow=archive[0]; SB.add(mineNow).then(id=>{ if(id){ mineNow.sid=id; store.set(archive); } });
 });
 
