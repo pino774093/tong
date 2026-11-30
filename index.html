@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TONG — Made by you, loved by you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<!-- Korean (Adobe Fonts kit): 프리텐다드 everywhere. Latin & numbers always use the English fonts. -->
+<!-- Korean (Adobe Fonts kit): DS 꼬르깝 everywhere. Latin & numbers always use the English fonts (listed first). -->
 <script>
   (function(d) {
     var config = { kitId: 'yqe2pby', scriptTimeout: 3000, async: true },
@@ -38,14 +38,15 @@
 <style>
 :root{
   --top:#7E9A9E; --bot:#7FC9A1; --white:#fff; --ink:#1B2421; --pale:#DCE9D2; --eye:#77AD7C;
-  --big:"Big Shoulders Display", "Barlow Condensed", "pretendard", "IBM Plex Sans KR", sans-serif;
-  --cond:"Barlow Condensed", "pretendard", "IBM Plex Sans KR", sans-serif;
-  --kr:"Barlow Condensed", "pretendard", "IBM Plex Sans KR", sans-serif;
-  --krx:"Barlow Condensed", "pretendard", sans-serif;   /* big Korean phrases */
+  --big:"Big Shoulders Display", "Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;
+  --cond:"Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;
+  --kr:"Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;
+  --krx:"Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;   /* big Korean phrases */
   --line:rgba(255,255,255,.75);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--top);scroll-behavior:smooth}
+html.footbg{background:var(--white)}   /* bounce past the white footer → white behind it, not a strip */
 html{font-synthesis-weight:none}
 body{font-family:var(--cond);color:var(--white);background:var(--top);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 body.loading{overflow:hidden}
@@ -81,7 +82,8 @@ body.glsync.glfix #gl{position:fixed}   /* while the SYSTEM section is pinned, t
 #loader .count{font-family:var(--big);font-weight:900;font-size:clamp(140px,30vw,460px);line-height:.9;letter-spacing:-.01em}
 
 /* nav */
-.nav{position:fixed;top:0;right:0;z-index:60;display:flex;gap:22px;padding:22px 3vw;font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.06em;color:var(--white)}
+.nav{position:fixed;top:0;right:0;z-index:60;display:flex;gap:22px;padding:22px 3vw;font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.06em;color:var(--white);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+body.navhide .nav{transform:translateY(-120%);opacity:0;pointer-events:none}   /* scrolling down: menu slides up out of the way */
 .nav a{opacity:.75;transition:opacity .2s}
 .nav a:hover,.nav a.on{opacity:1}
 .nav.dark{color:var(--white)}
@@ -188,12 +190,13 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .cp-tg{display:flex;gap:6px}
 .cp-tg button{flex:1;font-family:var(--kr);font-weight:600;font-size:12.5px;padding:7px 0;background:rgba(255,255,255,.35);color:var(--ink)}
 .cp-tg button.on{background:var(--ink);color:var(--white)}
-.cp-sv{position:relative;height:120px;border-radius:10px;touch-action:none;cursor:crosshair;
-  background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),var(--hue,#f00)}
-.cp-hue{position:relative;height:16px;border-radius:8px;touch-action:none;cursor:pointer;
-  background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
-.cp-sv i,.cp-hue i{position:absolute;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none}
-.cp-hue i{top:50%}
+.cp-wheel{position:relative;width:132px;height:132px;margin:2px auto 0;border-radius:50%;touch-action:none;cursor:crosshair;
+  background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0) 100%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.cp-wheel::after{content:'';position:absolute;inset:0;border-radius:50%;background:#000;opacity:var(--dark,0);pointer-events:none}
+.cp-wheel i{position:absolute;z-index:1;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none}
+.cp-val{display:flex;align-items:center;gap:10px;font-family:var(--kr);font-weight:700;font-size:13px;color:var(--ink)}
+.cp-val input{flex:1}
+.cp-val input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#000,var(--cpc,#fff))!important}
 .cp-hex{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-weight:700;color:var(--ink);letter-spacing:.06em}
 .cp-hex span{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff}
 .cas-bottom{position:absolute;left:4.4vw;right:calc(4.4vw + 320px);bottom:3.2vh;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
@@ -223,7 +226,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .cert-info dl{display:grid;grid-template-columns:auto 1fr;gap:0 14px;font-size:16px}
 .cert-info dt{font-weight:700;padding:5px 0;border-top:1.5px solid var(--ink)}
 .cert-info dd{padding:5px 0;border-top:1.5px solid var(--ink);font-family:var(--kr);font-size:14px}
-.stamp{position:absolute;right:16px;top:14px;font-family:var(--big);font-weight:900;font-size:30px;line-height:.9;color:var(--white);background:var(--ink);padding:8px 12px;transform:rotate(-8deg) scale(1.8);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .2s;pointer-events:none}
+.stamp{position:absolute;right:16px;top:14px;transform-origin:center;font-family:var(--big);font-weight:900;font-size:30px;line-height:.9;color:var(--white);background:var(--ink);padding:8px 12px;transform:rotate(-8deg) scale(1.8);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .2s;pointer-events:none}
 .stamp.on{opacity:1;transform:rotate(-8deg) scale(1)}
 .form{display:flex;flex-direction:column;gap:10px}
 .form label{display:block;font-weight:700;font-size:15px;letter-spacing:.04em;margin-bottom:4px}
@@ -354,13 +357,15 @@ body.pwarp::after{opacity:1;transition:opacity .55s ease-in}
 .arc-tabs button{font-family:var(--cond);font-weight:800;font-size:clamp(15px,1.25vw,20px);letter-spacing:.04em;padding:8px 16px;background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.7);cursor:pointer;transition:background .2s,color .2s}
 .arc-tabs button i{font-style:normal;opacity:.6;margin-left:4px}
 .arc-tabs button.on{background:var(--white);color:var(--ink)}
-.to-park{margin-left:auto;display:inline-flex;align-items:center;font-family:var(--cond);font-weight:700;font-size:clamp(15px,1.25vw,20px);padding:8px 18px;background:var(--ink);color:var(--white);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.to-park{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;font-family:var(--kr);font-weight:400;font-size:13px;letter-spacing:.02em;padding:6px 12px;background:var(--ink);color:var(--white);border:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.to-park:hover{transform:translateX(3px)}
 .to-park:hover{transform:translateX(4px)}
 .am-free[hidden]{display:none!important}
 .page{animation:pagein .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes pagein{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 #adopt{padding-top:3vw}
 footer{position:relative;z-index:2;background:var(--white);color:var(--ink);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:1.6vw 4.4vw;gap:12px;font-weight:600;font-size:15px;letter-spacing:.03em}
+footer{box-shadow:0 100vh 0 100vh var(--white)}   /* white keeps going below the footer when the page bounces */
 footer > span{justify-self:start}
 footer > a{justify-self:end}
 footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
@@ -398,6 +403,8 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   .nav{gap:14px;font-size:13px}
 }
 #pcolBtn,#pcolPanel{display:none!important}
+/* only vertical scrolling: clip anything poking out sideways (must come last so it wins over overflow-x:hidden) */
+@supports (overflow:clip){ html,body,body.sliding{overflow-x:clip} }
 </style>
 </head>
 <body class="loading">
@@ -467,8 +474,8 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
       <div data-pane="finish" hidden><div id="eyeSl"></div><div class="sub">색</div><div class="pals" id="pals"></div>
         <div class="cpick" id="cpick" hidden>
           <div class="cp-tg" id="cpTarget"><button data-t="body" class="on">몸 · 다리</button><button data-t="face">얼굴</button></div>
-          <div class="cp-sv" id="cpSV"><i></i></div>
-          <div class="cp-hue" id="cpHue"><i></i></div>
+          <div class="cp-wheel" id="cpWheel"><i></i></div>
+          <label class="cp-val"><span>밝기</span><input type="range" id="cpVal" min="0" max="1" step="0.01" value="1"></label>
           <div class="cp-hex"><span id="cpSwatch"></span><b id="cpHex">#000000</b></div>
         </div></div>
       <div class="stepnav"><button id="prevStep">← BACK</button><button id="nextStep" class="k">NEXT →</button></div>
@@ -1202,11 +1209,23 @@ function showPage(p, jumpTo){
     $('#foot').hidden = p==='system' || p==='pet' || p==='park';
     document.body.classList.toggle('inpark', p==='park'); if (TOUCH) resize(true);
     if (p==='park') enterPark(); else netLeave();
-    scrollTo(0,0);
+    // jump to the top right away (no smooth glide), and once more after the new page has laid out
+    const top0=()=>{ document.documentElement.style.scrollBehavior='auto'; scrollTo({top:0,left:0,behavior:'instant'}); document.documentElement.style.scrollBehavior=''; };
+    top0(); requestAnimationFrame(()=>{ top0(); requestAnimationFrame(top0); });
+    $$('.cas-panel,.am-box,.pcol').forEach(el=>el.scrollTop=0);   // inner scroll boxes start at the top as well
     requestAnimationFrame(()=>{ fitAll(); if (p==='create' && typeof goStep==='function' && pet.stage===5 && curTab==='shape') {} });
   }
   if (jumpTo) setTimeout(()=>scrollToEl(jumpTo),60);
 }
+if ('scrollRestoration' in history) history.scrollRestoration='manual';
+// menu: hide while scrolling down, come back when scrolling up (or near the top)
+{ let lastY=scrollY, hid=false;
+  addEventListener('scroll',()=>{ const y=scrollY, d=y-lastY; if (Math.abs(d)<6) return; lastY=y;
+    const h = d>0 && y>80; if (h!==hid){ hid=h; document.body.classList.toggle('navhide',h); } },{passive:true});
+  addEventListener('hashchange',()=>{ hid=false; lastY=0; document.body.classList.remove('navhide'); }); }
+{ const H=document.documentElement; let on=null;
+  const chk=()=>{ const v=!$('#foot').hidden && scrollY > (H.scrollHeight-innerHeight)/2; if (v!==on){ on=v; H.classList.toggle('footbg',v); } };
+  addEventListener('scroll',chk,{passive:true}); addEventListener('hashchange',()=>setTimeout(chk,80)); setTimeout(chk,500); }
 addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]'); if(!a) return;
@@ -1331,7 +1350,7 @@ const STEPS_C=['shape','stretch','finish'], STAGE_OF={shape:0,stretch:3,finish:5
 const VIEW={0:[-0.3,0.15],2:[-0.1,0.12],3:[-0.55,0.3],5:[-0.55,0.3]};
 let curTab='shape';
 function goStep(t){
-  curTab=t; const i=STEPS_C.indexOf(t);
+  curTab=t; const i=STEPS_C.indexOf(t); $('#casPanel').scrollTop=0;   // each step starts at the top of the panel
   $$('#casTabs [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
   $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);
   $('#casHead').textContent=TAB_NAME[t];
@@ -1383,21 +1402,23 @@ const hsv2hex=(h,s,v)=>{ const f=n=>{ const k=(n+h/60)%6; return v-v*s*Math.max(
 const hex2hsv=hex=>{ const n=parseInt(hex.slice(1),16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
   let h=0; if (d){ h = mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; if (h<0) h+=360; } return {h, s:mx?d/mx:0, v:mx}; };
 function cpPaint(){
-  const sv=$('#cpSV'), hu=$('#cpHue'), hex=hsv2hex(CP.h,CP.s,CP.v);
-  sv.style.setProperty('--hue',`hsl(${CP.h},100%,50%)`);
-  sv.firstElementChild.style.left=CP.s*100+'%'; sv.firstElementChild.style.top=(1-CP.v)*100+'%'; sv.firstElementChild.style.background=hex;
-  hu.firstElementChild.style.left=CP.h/360*100+'%'; hu.firstElementChild.style.background=`hsl(${CP.h},100%,50%)`;
+  const wh=$('#cpWheel'), hex=hsv2hex(CP.h,CP.s,CP.v), a=CP.h/180*Math.PI;   // hue = angle (clockwise from top), saturation = distance from the centre
+  wh.style.setProperty('--dark',(1-CP.v).toFixed(3));
+  wh.firstElementChild.style.left=(50+Math.sin(a)*CP.s*50)+'%'; wh.firstElementChild.style.top=(50-Math.cos(a)*CP.s*50)+'%'; wh.firstElementChild.style.background=hex;
+  const vi=$('#cpVal'); vi.value=CP.v; vi.style.setProperty('--cpc',hsv2hex(CP.h,CP.s,1));
   $('#cpHex').textContent=hex; $('#cpSwatch').style.background=hex;
 }
 function cpLoad(){ const c=hex2hsv(/^#[0-9a-f]{6}$/i.test(state[CP.t])?state[CP.t]:'#F5B23C'); if (c.s>0.01) CP.h=c.h; CP.s=c.s; CP.v=c.v; cpPaint(); }
 let cpLast=0;
 function cpApply(force){ state.palette='solid'; state[CP.t]=hsv2hex(CP.h,CP.s,CP.v); cpPaint(); const n=performance.now(); if (force || n-cpLast>70){ cpLast=n; needBuild=true; } }
 function cpDrag(el,fn){ el.addEventListener('pointerdown',e=>{ el.setPointerCapture(e.pointerId); fn(e); const mv=ev=>fn(ev), up=()=>{ el.removeEventListener('pointermove',mv); el.removeEventListener('pointerup',up); cpApply(true); kick(0.35); syncUI(); }; el.addEventListener('pointermove',mv); el.addEventListener('pointerup',up); }); }
-cpDrag($('#cpSV'),e=>{ const r=$('#cpSV').getBoundingClientRect(); CP.s=clamp((e.clientX-r.left)/r.width,0,1); CP.v=clamp(1-(e.clientY-r.top)/r.height,0,1); cpApply(); });
-cpDrag($('#cpHue'),e=>{ const r=$('#cpHue').getBoundingClientRect(); CP.h=clamp((e.clientX-r.left)/r.width,0,0.999)*360; cpApply(); });
+cpDrag($('#cpWheel'),e=>{ const r=$('#cpWheel').getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+  CP.s=clamp(Math.hypot(dx,dy)/(r.width/2),0,1); let h=Math.atan2(dx,-dy)*180/Math.PI; if (h<0) h+=360; if (CP.s>0.02) CP.h=h; cpApply(); });
+$('#cpVal').addEventListener('input',e=>{ CP.v=+e.target.value; cpApply(); });
+$('#cpVal').addEventListener('change',()=>{ cpApply(true); kick(0.3); });
 $('#cpTarget').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(!b) return; CP.t=b.dataset.t; $$('#cpTarget button').forEach(x=>x.classList.toggle('on',x===b)); cpLoad(); });
 function syncUI(){
-  $$('#casPanel input[type=range]').forEach(inp=>{ const k=inp.dataset.k; inp.value=state[k]; $('#o-'+k).textContent=(+state[k]).toFixed(2); paint(inp); });
+  $$('#casPanel input[type=range][data-k]').forEach(inp=>{ const k=inp.dataset.k; inp.value=state[k]; $('#o-'+k).textContent=(+state[k]).toFixed(2); paint(inp); });
   $$('.shape-btn').forEach(b=>b.classList.toggle('on',b.dataset.shape===state.shape));
   $$('.pal').forEach(b=>b.classList.toggle('on',b.dataset.pal===state.palette));
   { const open=state.palette==='solid', cp=$('#cpick'); if (open && cp.hidden){ cp.hidden=false; cpLoad(); } else if (!open) cp.hidden=true; }
@@ -1537,7 +1558,7 @@ function openArc(i){
   ];
   $('#amDl').innerHTML=rows.map(([k,c,v])=>`<dt class="${c}">${k}</dt><dd>${v}</dd>`).join('');
   arcCur=i; const fb=$('#amFree'); fb.classList.remove('ask'); fb.querySelector('span').textContent= arcTab==='all' ? '삭제 (관리자)' : '풀어주기';
-  $('#arcModal').classList.remove('freeing'); $('#arcModal').classList.add('on');
+  $('#arcModal').classList.remove('freeing'); $('#arcModal').classList.add('on'); $('.am-box').scrollTop=0;
 }
 $('#arcGrid').addEventListener('click',e=>{ const c=e.target.closest('.arc[data-i]'); if(c) openArc(+c.dataset.i); });
 $('#amFree').addEventListener('click',async()=>{
