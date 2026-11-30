@@ -235,10 +235,6 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .arc{background:transparent;aspect-ratio:1;position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .arc img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .arc span{position:absolute;left:8px;bottom:6px;font-weight:700;font-size:15px}
-.arc .arc-lab{left:8px;right:8px;bottom:7px;display:flex;align-items:stretch;gap:0;font-size:14px;line-height:1}
-.arc-lab b{font-weight:700;padding:5px 8px;background:var(--white);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
-.arc-lab em{font-style:normal;font-weight:600;padding:5px 8px;border:1px solid rgba(255,255,255,.85);color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.arc-lab em::before{content:'OWNER';font-family:var(--cond);font-size:10px;letter-spacing:.08em;opacity:.7;margin-right:5px;vertical-align:1px}
 .arc.empty{display:grid;place-items:center;font-weight:600;color:rgba(255,255,255,.7)}
 
 #toCreate{height:100vh;height:100svh;position:relative;display:flex;align-items:center;border-top:1px solid var(--line);overflow:hidden}
@@ -276,7 +272,11 @@ body.sliding{overflow-x:hidden}
 .am-img img,.am-img canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .am-info{padding:20px 22px;position:relative;display:flex;flex-direction:column}
 .am-info .t{font-weight:700;font-size:15px;letter-spacing:.05em;color:#6b7a73}
-.am-name{font-family:var(--big);font-weight:900;font-size:clamp(48px,6vw,92px);line-height:.95;margin:10px 0 16px;word-break:keep-all;overflow-wrap:anywhere}
+.am-name{font-family:var(--big);font-weight:900;font-size:clamp(48px,6vw,92px);line-height:.95;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+.am-head{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 16px;margin:10px 0 16px}
+.am-owner{display:flex;align-items:baseline;gap:6px;padding:6px 10px;border:1.5px solid currentColor;margin-bottom:.35em;white-space:nowrap}
+.am-owner small{font-family:var(--cond);font-weight:700;font-size:11px;letter-spacing:.08em;opacity:.6}
+.am-owner b{font-family:var(--cond);font-weight:700;font-size:17px}
 .am-info dl{display:grid;grid-template-columns:auto 1fr;gap:0 14px;font-size:15px;margin-top:auto}
 .am-info dt{font-weight:700;padding:5px 0;border-top:1.5px solid var(--ink)}
 .am-info dd{padding:5px 0;border-top:1.5px solid var(--ink);font-family:var(--kr);font-size:13.5px}
@@ -556,7 +556,7 @@ footer img{height:clamp(30px,3vw,48px)}
   <div class="am-info">
     <button class="am-x" id="amClose">✕</button>
     <span class="t" id="amNo"></span>
-    <div class="am-name" id="amName"></div>
+    <div class="am-head"><div class="am-name" id="amName"></div><div class="am-owner"><small>OWNER</small><b id="amOwner">—</b></div></div>
     <dl id="amDl"></dl>
     <button class="am-free" id="amFree"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>풀어주기</span></button>
   </div>
@@ -1506,7 +1506,7 @@ function openArcLive(a){
 function openArc(i){
   const a=arcList()[i]; if(!a) return;
   $('#amImg').src=a.img||''; requestAnimationFrame(()=>openArcLive(a)); $('#amNo').textContent=(a.no||'EXT')+' · '+(a.date||'');
-  $('#amName').textContent=a.name; $('#amFree').hidden = arcTab==='all' && !ADMIN.pass;
+  $('#amName').textContent=a.name; $('#amOwner').textContent=a.owner||'—'; $('#amFree').hidden = arcTab==='all' && !ADMIN.pass;
   const p=a.p||{}, f=v=>v==null?'—':(+v).toFixed(2);
   const rows=[
     ['SHAPE','',a.shape?SH_EN[a.shape]:'—'],
@@ -1515,7 +1515,6 @@ function openArc(i){
     ['HEAD','h',p.faceLen!=null?`길이 ${f(p.faceLen)}W · 굵기 ${f(p.faceThick)}W · 둥글기 ${f(p.faceRound)}`:'—'],
     ['LIMBS','l',p.limbLen!=null?`길이 ${f(p.limbLen)}W · 굵기 ${f(p.limbThick)}W · 둥글기 ${f(p.limbRound)} · 구불거림 ${f(p.wiggle)}`:'—'],
     ['EYES','h',p.eyeSize!=null?`지름 ${f(p.eyeSize)}W · 간격 ${f(p.eyeSpread)}W`:'—'],
-    ['OWNER','',a.owner||'—'],
   ];
   $('#amDl').innerHTML=rows.map(([k,c,v])=>`<dt class="${c}">${k}</dt><dd>${v}</dd>`).join('');
   arcCur=i; const fb=$('#amFree'); fb.classList.remove('ask'); fb.querySelector('span').textContent= arcTab==='all' ? '삭제 (관리자)' : '풀어주기';
@@ -1553,8 +1552,7 @@ function spawnFrom(a){
 function renderArchive(){
   arcLive.forEach(o=>{ scene.remove(o.wrap); o.c.clear(); }); arcLive.length=0;
   const L=arcList(); $('#nMine').textContent=archive.length;
-  const lab=a=>`<span class="arc-lab"><b>${esc(a.name)}</b><em>${a.owner?esc(a.owner):'—'}</em></span>`;   // name | owner
-  const items=L.map((a,i)=> a.p ? `<div class="arc" data-i="${i}">${lab(a)}</div>` : `<div class="arc" data-i="${i}"><img src="${esc(a.img)}" alt="">${lab(a)}</div>`);
+  const items=L.map((a,i)=> a.p ? `<div class="arc" data-i="${i}"><span>${esc(a.name)}</span></div>` : `<div class="arc" data-i="${i}"><img src="${esc(a.img)}" alt=""><span>${esc(a.name)}</span></div>`);
   while (items.length<6) items.push('<div class="arc empty">—</div>');
   $('#arcGrid').innerHTML=items.join('');
   L.forEach((a,i)=>{ if(!a.p) return; const c=spawnFrom(a); const wrap=new THREE.Group(); wrap.add(c.holder); wrap.visible=false; scene.add(wrap);
