@@ -2443,7 +2443,8 @@ function parkUpdate(dt, t) {
 const vis=el=>{ const r=el.getBoundingClientRect(); return clamp((Math.min(r.bottom,VH)-Math.max(r.top,0))/VH,0,1); };
 const W={sys:0,lab:0}; let sysScale=1, labScale=1; const labAnc={x:0,y:0.5};
 const secSys=$('#sys'), secLab=$('#lab'), secAdopt=$('#adopt');
-const DOM={foot:$('#foot'), bg:$('#bgfix'), bgB:-1, mNext:$('#mNext'), mEnd:null, tcBar:$('#tcBar'), ticks:$$('#ticks b'), pin:$('.pin'), arcModal:$('#arcModal'), tickKey:''};
+let labMY=-1;
+const DOM={casSide:$('.cas-side'), foot:$('#foot'), bg:$('#bgfix'), bgB:-1, mNext:$('#mNext'), mEnd:null, tcBar:$('#tcBar'), ticks:$$('#ticks b'), pin:$('.pin'), arcModal:$('#arcModal'), tickKey:''};
 let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now; dt0=dt; const t=now/1000;
@@ -2510,12 +2511,19 @@ function loop(now){
     pet.mover.rotation.y=lerp(pet.mover.rotation.y,drag.ry,1-Math.exp(-dt*6));
     pet.mover.rotation.x=lerp(pet.mover.rotation.x,drag.rx,1-Math.exp(-dt*6));
     const pr=pad.getBoundingClientRect(), s=pet.viewSize();
-    const fit=MOBILE ? Math.min(0.23*px(pr.height)/s.y, 0.8*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6)) : Math.min(0.62*px(pr.height)/s.y, 0.5*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6));
+    // phones: the creature sits in the middle of the free space between the title and the panel,
+    // so it starts mid-screen and glides up when a step's panel grows taller
+    let mTop=0, mBot=0; if (MOBILE){ mTop=pr.top+96; mBot=Math.min(pr.bottom, DOM.casSide.getBoundingClientRect().top-12); if (mBot-mTop<120) mBot=mTop+120; }
+    // size stays the same in every step (based on the screen, not the free space)
+    const fit=MOBILE ? Math.min(0.3*px(VH)/s.y, 0.8*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6)) : Math.min(0.62*px(pr.height)/s.y, 0.5*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6));
     labScale=lerp(labScale,fit,1-Math.exp(-dt*4));
+    if (MOBILE){ const half=s.y*labScale/PXW/2;                                   // half the creature's height on screen
+      let mY=mTop+(mBot-mTop)*0.62; mY=Math.min(mY, mBot-half); mY=Math.max(mY, pr.top+70+half*0.6);   // closer to the panel than to the top, never under it
+      labMY = labMY<0 ? mY : lerp(labMY,mY,1-Math.exp(-dt*5)); }
     const sc=labScale*smooth(W.lab);
     labWrap.scale.setScalar(Math.max(1e-4,sc));
     const asm=pet.stage>=3; labAnc.x=lerp(labAnc.x,asm?0:pet.center.position.x,1-Math.exp(-dt*6)); labAnc.y=lerp(labAnc.y,asm?pet.size.y/2:pet.center.position.y,1-Math.exp(-dt*6)); const ax=labAnc.x, ay=labAnc.y;
-    labWrap.position.set(sx(pr.left+pr.width*(MOBILE?0.5:0.42))-ax*sc, sy(pr.top+pr.height*(MOBILE?0.2:0.5))-ay*sc, 0);
+    labWrap.position.set(sx(pr.left+pr.width*(MOBILE?0.5:0.42))-ax*sc, sy(MOBILE?labMY:pr.top+pr.height*0.5)-ay*sc, 0);
     labWrap.rotation.y=(1-W.lab)*-2;
   }
 
