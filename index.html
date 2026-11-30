@@ -364,6 +364,7 @@ body.pwarp::after{opacity:1;transition:opacity .55s ease-in}
 #adopt{padding-top:3vw}
 footer{position:relative;z-index:2;background:var(--white);color:var(--ink);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:1.6vw 4.4vw;gap:12px;font-weight:600;font-variation-settings:'wght' 600;font-size:15px;letter-spacing:.03em}
 footer{box-shadow:0 100vh 0 100vh var(--white)}   /* white keeps going below the footer when the page bounces */
+footer[hidden]{display:none!important}   /* SYSTEM / PARK / pet pages have no footer */
 footer > span{justify-self:start}
 footer > a{justify-self:end}
 footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
@@ -391,7 +392,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   .cas-tabs{flex-direction:row}
   .cas-tabs button{width:auto;flex:1;height:40px}
   .cas-tabs{width:100%}
-  .cas-panel{width:100%;max-height:40vh}
+  .cas-panel{width:100%;max-height:50vh;max-height:50svh}
   .cas-title{top:58px;font-size:40px}
   .cas-tabs button{height:36px;font-size:18px}
   .cas-bottom{left:4vw!important;right:4vw!important;bottom:16px}
@@ -1083,7 +1084,7 @@ function setupScene(r){
 }
 const renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true});
 const TOUCH=matchMedia('(hover:none),(pointer:coarse)').matches;
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.25:1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.75:2));   // sharp edges on retina screens
 let OVER=0; const GLC=$('#gl');
 if (TOUCH) document.body.classList.add('glsync');
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1096,7 +1097,7 @@ function resize(force){
   const w=innerWidth, h=innerHeight;
   if (TOUCH && !force && w===lastW && Math.abs(h-lastH)<160){ VH=h; return; }
   lastW=w; lastH=h; VW=w; VH=h; MOBILE=VW<900;
-  OVER = TOUCH && curPage!=='park' ? Math.round(VH*0.2) : 0;    // extra canvas above/below so fast flicks don't show an empty edge
+  OVER = TOUCH && curPage!=='park' ? Math.round(VH*0.12) : 0;    // extra canvas above/below so fast flicks don't show an empty edge
   CH=VH+2*OVER; CY=CH/2-OVER;                                     // canvas height, and where its centre sits on screen
   renderer.setSize(VW,CH,false); if (TOUCH){ GLC.style.width=VW+'px'; GLC.style.height=CH+'px'; }
   HV=2*10*Math.tan(THREE.MathUtils.degToRad(13)); PXW=HV/VH; WV=VW*PXW;
@@ -1220,7 +1221,8 @@ function showPage(p, jumpTo){
     const top0=()=>{ document.documentElement.style.scrollBehavior='auto'; scrollTo({top:0,left:0,behavior:'instant'}); document.documentElement.style.scrollBehavior=''; };
     top0(); requestAnimationFrame(()=>{ top0(); requestAnimationFrame(top0); });
     $$('.cas-panel,.am-box,.pcol').forEach(el=>el.scrollTop=0);   // inner scroll boxes start at the top as well
-    requestAnimationFrame(()=>{ fitAll(); if (p==='create' && typeof goStep==='function' && pet.stage===5 && curTab==='shape') {} });
+    requestAnimationFrame(()=>{ fitAll(); });
+    if (p==='create' && !jumpTo && typeof goStep==='function') goStep('shape');   // coming into CREATE always starts at step 01
   }
   if (jumpTo) setTimeout(()=>scrollToEl(jumpTo),60);
 }
@@ -2494,12 +2496,12 @@ function loop(now){
     pet.mover.rotation.y=lerp(pet.mover.rotation.y,drag.ry,1-Math.exp(-dt*6));
     pet.mover.rotation.x=lerp(pet.mover.rotation.x,drag.rx,1-Math.exp(-dt*6));
     const pr=pad.getBoundingClientRect(), s=pet.viewSize();
-    const fit=MOBILE ? Math.min(0.26*px(pr.height)/s.y, 0.8*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6)) : Math.min(0.62*px(pr.height)/s.y, 0.5*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6));
+    const fit=MOBILE ? Math.min(0.23*px(pr.height)/s.y, 0.8*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6)) : Math.min(0.62*px(pr.height)/s.y, 0.5*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6));
     labScale=lerp(labScale,fit,1-Math.exp(-dt*4));
     const sc=labScale*smooth(W.lab);
     labWrap.scale.setScalar(Math.max(1e-4,sc));
     const asm=pet.stage>=3; labAnc.x=lerp(labAnc.x,asm?0:pet.center.position.x,1-Math.exp(-dt*6)); labAnc.y=lerp(labAnc.y,asm?pet.size.y/2:pet.center.position.y,1-Math.exp(-dt*6)); const ax=labAnc.x, ay=labAnc.y;
-    labWrap.position.set(sx(pr.left+pr.width*(MOBILE?0.5:0.42))-ax*sc, sy(pr.top+pr.height*(MOBILE?0.3:0.5))-ay*sc, 0);
+    labWrap.position.set(sx(pr.left+pr.width*(MOBILE?0.5:0.42))-ax*sc, sy(pr.top+pr.height*(MOBILE?0.2:0.5))-ay*sc, 0);
     labWrap.rotation.y=(1-W.lab)*-2;
   }
 
