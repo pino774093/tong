@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TONG — Made by you, loved by you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<!-- Korean (Adobe Fonts kit): 프리텐다드 for UI text, 안상수체 2012 for big phrases. Latin & numbers always use the English fonts. -->
+<!-- Korean (Adobe Fonts kit): 프리텐다드 everywhere. Latin & numbers always use the English fonts. -->
 <script>
   (function(d) {
     var config = { kitId: 'yqe2pby', scriptTimeout: 3000, async: true },
@@ -41,7 +41,7 @@
   --big:"Big Shoulders Display", "Barlow Condensed", "pretendard", "IBM Plex Sans KR", sans-serif;
   --cond:"Barlow Condensed", "pretendard", "IBM Plex Sans KR", sans-serif;
   --kr:"Barlow Condensed", "pretendard", "IBM Plex Sans KR", sans-serif;
-  --krx:"Barlow Condensed", "agahnsangsoo2012", "pretendard", sans-serif;   /* big Korean phrases */
+  --krx:"Barlow Condensed", "pretendard", sans-serif;   /* big Korean phrases */
   --line:rgba(255,255,255,.75);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -235,6 +235,10 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .arc{background:transparent;aspect-ratio:1;position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .arc img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .arc span{position:absolute;left:8px;bottom:6px;font-weight:700;font-size:15px}
+.arc .arc-lab{left:8px;right:8px;bottom:7px;display:flex;align-items:stretch;gap:0;font-size:14px;line-height:1}
+.arc-lab b{font-weight:700;padding:5px 8px;background:var(--white);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.arc-lab em{font-style:normal;font-weight:600;padding:5px 8px;border:1px solid rgba(255,255,255,.85);color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.arc-lab em::before{content:'OWNER';font-family:var(--cond);font-size:10px;letter-spacing:.08em;opacity:.7;margin-right:5px;vertical-align:1px}
 .arc.empty{display:grid;place-items:center;font-weight:600;color:rgba(255,255,255,.7)}
 
 #toCreate{height:100vh;height:100svh;position:relative;display:flex;align-items:center;border-top:1px solid var(--line);overflow:hidden}
@@ -1549,7 +1553,8 @@ function spawnFrom(a){
 function renderArchive(){
   arcLive.forEach(o=>{ scene.remove(o.wrap); o.c.clear(); }); arcLive.length=0;
   const L=arcList(); $('#nMine').textContent=archive.length;
-  const items=L.map((a,i)=> a.p ? `<div class="arc" data-i="${i}"><span>${esc(a.name)}</span></div>` : `<div class="arc" data-i="${i}"><img src="${esc(a.img)}" alt=""><span>${esc(a.name)}</span></div>`);
+  const lab=a=>`<span class="arc-lab"><b>${esc(a.name)}</b><em>${a.owner?esc(a.owner):'—'}</em></span>`;   // name | owner
+  const items=L.map((a,i)=> a.p ? `<div class="arc" data-i="${i}">${lab(a)}</div>` : `<div class="arc" data-i="${i}"><img src="${esc(a.img)}" alt="">${lab(a)}</div>`);
   while (items.length<6) items.push('<div class="arc empty">—</div>');
   $('#arcGrid').innerHTML=items.join('');
   L.forEach((a,i)=>{ if(!a.p) return; const c=spawnFrom(a); const wrap=new THREE.Group(); wrap.add(c.holder); wrap.visible=false; scene.add(wrap);
