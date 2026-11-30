@@ -5,30 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TONG — Made by you, loved by you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<!-- Korean (Adobe Fonts kit): DS 꼬르깝 everywhere. Latin & numbers always use the English fonts (listed first). -->
-<script>
-  (function(d) {
-    var config = { kitId: 'yqe2pby', scriptTimeout: 3000, async: true },
-    h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
-  })(document);
-  // the kit only ships the Korean letters it finds on the page, so when new Korean text appears
-  // (names people type, archive, park name tags…) ask it again for the missing letters
-  (function(){
-    var seen=new Set(), timer=0;
-    function scan(txt){ var miss=false; for (var i=0;i<txt.length;i++){ var c=txt.charCodeAt(i); if (c>=0xAC00 && c<=0xD7A3 && !seen.has(c)){ seen.add(c); miss=true; } } return miss; }
-    function later(){ clearTimeout(timer); timer=setTimeout(function(){ try{ window.Typekit && Typekit.load({async:true}); }catch(e){} },500); }
-    document.addEventListener('DOMContentLoaded',function(){
-      scan(document.body.textContent||'');
-      new MutationObserver(function(list){ var miss=false;
-        for (var m of list){ if (m.type==='characterData') miss=scan(m.target.data||'')||miss; else for (var n of m.addedNodes) miss=scan(n.textContent||'')||miss; }
-        if (miss) later();
-      }).observe(document.body,{subtree:true,childList:true,characterData:true});
-    });
-    document.addEventListener('input',function(e){ if (e.target && e.target.value && scan(e.target.value)) later(); },true);
-  })();
-</script>
+<!-- Korean: IBM Plex Sans KR (Google Fonts). Latin & numbers always use the English fonts (listed first). -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
@@ -38,10 +17,10 @@
 <style>
 :root{
   --top:#7E9A9E; --bot:#7FC9A1; --white:#fff; --ink:#1B2421; --pale:#DCE9D2; --eye:#77AD7C;
-  --big:"Big Shoulders Display", "Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;
-  --cond:"Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;
-  --kr:"Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;
-  --krx:"Barlow Condensed", "ds-ggorgap", "pretendard", sans-serif;   /* big Korean phrases */
+  --big:"Big Shoulders Display", "Barlow Condensed", "IBM Plex Sans KR", sans-serif;
+  --cond:"Barlow Condensed", "IBM Plex Sans KR", sans-serif;
+  --kr:"Barlow Condensed", "IBM Plex Sans KR", sans-serif;
+  --krx:"Barlow Condensed", "IBM Plex Sans KR", sans-serif;   /* big Korean phrases */
   --line:rgba(255,255,255,.75);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -245,7 +224,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .tc-inner{display:flex;align-items:center;gap:3vw;padding:0 4.4vw;width:100%}
 #toCreate .giant{font-size:clamp(64px,11vw,190px);white-space:normal;line-height:.92}
 .tc-txt{flex:1;min-width:0}
-.kr-sub{font-family:var(--krx);font-weight:700;font-size:clamp(17px,1.6vw,26px);color:var(--white);opacity:.92;margin-top:.6em;letter-spacing:.01em}
+.kr-sub{font-family:var(--krx);font-weight:400;font-size:clamp(17px,1.6vw,26px);color:var(--white);margin-top:.6em;letter-spacing:.01em}   /* pure white; contrast with the heavy English title comes from the light weight */
 .adopt-head{display:flex;align-items:flex-end;gap:2.4vw;flex-wrap:wrap}
 .adopt-head .kr-sub{margin:0 0 1.2vw}
 #nextStep small{display:block;font-family:var(--kr);font-size:12px;font-weight:400;opacity:.75;margin-top:1px;letter-spacing:0}
