@@ -404,6 +404,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   .nav{gap:14px;font-size:13px}
 }
 #pcolBtn,#pcolPanel{display:none!important}
+@media (hover:none),(pointer:coarse){ #parkPage .zoom{display:none!important} }   /* phones zoom with two fingers instead */
 /* only vertical scrolling: clip anything poking out sideways (must come last so it wins over overflow-x:hidden) */
 @supports (overflow:clip){ html,body,body.sliding{overflow-x:clip} }
 </style>
@@ -1214,7 +1215,7 @@ function showPage(p, jumpTo){
     $$('.page').forEach(el=>{ el.hidden = el.dataset.page!==p; el.classList.remove('slide'); });
     if (from==='system' && p==='create'){ const el=$('.page[data-page="create"]'); void el.offsetWidth; el.classList.add('slide'); }
     $$('.nav [data-page]').forEach(a=>a.classList.toggle('on',a.dataset.page===p));  // pet page: none on
-    $('#foot').hidden = p==='system' || p==='pet' || p==='park';
+    $('#foot').hidden = p==='pet' || p==='park';   // SYSTEM keeps its white footer
     document.body.classList.toggle('inpark', p==='park'); if (TOUCH) resize(true);
     if (p==='park') enterPark(); else netLeave();
     // jump to the top right away (no smooth glide), and once more after the new page has laid out
