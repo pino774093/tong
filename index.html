@@ -352,7 +352,8 @@ body.pwarp::after{opacity:1;transition:opacity .55s ease-in}
 .sm-box p{font-family:var(--kr);font-size:14px;margin:10px 0}
 @media (max-width:900px){ #petPage{grid-template-columns:1fr;padding:56px 5vw 5vh;align-content:start} #petStage{height:46svh} .pet-name{font-size:clamp(46px,13vw,90px)} .pet-meta{font-size:13.5px;margin:6px 0 16px} .pet-acts{max-width:none} .pet-acts .btn{padding:13px} .arc-grid{grid-template-columns:repeat(2,1fr)!important} #archivePage{padding-top:70px} }
 #historyPage{position:fixed;inset:0;z-index:40;background:#0d1412;display:grid;place-items:center}
-#histVid{width:100%;height:100%;object-fit:contain;background:#0d1412}
+#histVid{width:min(72vw,1080px);max-height:72vh;height:auto;object-fit:contain;background:#000;border-radius:10px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+@media (max-width:900px){ #histVid{width:92vw;max-height:60vh;border-radius:6px} }
 .hist-skip,.hist-sound{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font-family:var(--cond);font-weight:700;font-variation-settings:'wght' 700;font-size:14px;letter-spacing:.06em;padding:8px 14px;color:var(--white);border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.25);backdrop-filter:blur(6px);cursor:pointer}
 .hist-skip{right:4.4vw}
 .hist-sound{left:4.4vw;font-family:var(--kr)}
