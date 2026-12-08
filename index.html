@@ -1136,7 +1136,7 @@ function setupScene(r){
 }
 const renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true});
 const TOUCH=matchMedia('(hover:none),(pointer:coarse)').matches;
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.75:2));   // sharp edges on retina screens
+const BASE_PR=Math.min(devicePixelRatio||1,TOUCH?1.75:2); renderer.setPixelRatio(BASE_PR);   // sharp edges on retina screens
 let OVER=0; const GLC=$('#gl');
 if (TOUCH) document.body.classList.add('glsync');
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap;   // PCF + shadow.radius = soft but clearly defined shadows
@@ -1808,7 +1808,7 @@ const PCMAT = new Map();   // softer-glossy versions of creature materials for t
 // parkMat: creatures are tone-mapped with ACES like on the main page, so they keep their main-page colours
 function parkMat(m) {
   if (m === EYE_MAT) return m;
-  if (!PCMAT.has(m)) { const c = m.clone(); c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = PCOL.cRough; c.envMapIntensity = 0.55; c.emissive = m.color.clone().multiplyScalar(0.035); jellyfy(c, c.color); { const j = c.onBeforeCompile; c.onBeforeCompile = (sh, r) => { j(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', '#if defined( TONE_MAPPING )\n gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb * 0.85 );\n#endif'); }; c.customProgramCacheKey = () => 'jelly-park-aces'; } c.userData.rim.multiplyScalar(PCOL.cRim); PCMAT.set(m, c); }
+  if (!PCMAT.has(m)) { const c = m.clone(); c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = PCOL.cRough; c.envMapIntensity = 0.35; c.emissive = m.color.clone().multiplyScalar(0.035); jellyfy(c, c.color); { const j = c.onBeforeCompile; c.onBeforeCompile = (sh, r) => { j(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', '#if defined( TONE_MAPPING )\n gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb * 0.85 );\n#endif'); }; c.customProgramCacheKey = () => 'jelly-park-aces'; } c.userData.rim.multiplyScalar(PCOL.cRim); PCMAT.set(m, c); }
   return PCMAT.get(m);
 }
 /* ---- island palette (editable from the COLOR panel) ---- */
@@ -1818,7 +1818,7 @@ const PCOL_DEFAULT = {   // 2026.11.19 정한 색
   sky1:'#90CFD0', sky2:'#F0FFF9', ground:'#8EC2B5', side:'#83DDAE', path:'#CFE5C7', pond:'#65B3AF',
   tree1:'#83B49B', tree2:'#79A08C', tree3:'#9CBFA7', trunk:'#A19987', bench:'#B9B49D', rock:'#E5F6CD',
   glow:'#D6FFE8', exposure:0.93, shadow:0.5, cLight:0.05, cGloss:0.18,
-  sun:2.2, sky:1.19, env:0.35, soft:3, ao:0.58, glowAmt:1.41, fogAmt:1, cRough:0.2, cRim:0 };
+  sun:2.2, sky:1.19, env:0.35, soft:3, ao:0.58, glowAmt:1.41, fogAmt:1, cRough:0.58, cRim:0 };   // creatures: soft satin, barely any gloss
 let PCOL = { ...PCOL_DEFAULT };
 // colours are final now: everyone sees PCOL_DEFAULT (the old COLOR panel and its saved tweaks are no longer used)
 const PM = {};   // key -> material
@@ -2057,9 +2057,9 @@ function envShade(m, kind) {
 varying vec3 vEW;
 varying vec3 vEN;
 float eh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-float en(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(eh(i), eh(i + vec3(1.0, 0.0, 0.0)), f.x), mix(eh(i + vec3(0.0, 1.0, 0.0)), eh(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
-             mix(mix(eh(i + vec3(0.0, 0.0, 1.0)), eh(i + vec3(1.0, 0.0, 1.0)), f.x), mix(eh(i + vec3(0.0, 1.0, 1.0)), eh(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }`)
+float en(vec3 q){ vec2 p = vec2(q.x + q.y * 0.71, q.z - q.y * 0.53), i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = eh(vec3(i, 0.0)), b = eh(vec3(i + vec2(1.0, 0.0), 0.0)), c = eh(vec3(i + vec2(0.0, 1.0), 0.0)), d = eh(vec3(i + vec2(1.0, 1.0), 0.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n{ float up = normalize(vEN).y * 0.5 + 0.5; ' + ENV_GLSL[kind] + ' }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (kind === 'leaf'
         ? '{ float tr = pow(max(0.0, dot(normalize(vEN), -normalize(vec3(13.0, 12.0, 10.0)))), 1.5); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 1.05, 0.8) * tr * 0.2; }' : ''));
@@ -2203,6 +2203,12 @@ function besideTf(x, y, z, r) {
   let right = ax >= px - 4;                       // player on the left → go right, and vice versa
   if (right && ax + dx + 190 > VW) right = false; if (!right && ax - dx - 190 < 0) right = true;
   return right ? `translate(${ax + dx}px,${ay}px) translate(0,-50%)` : `translate(${ax - dx}px,${ay}px) translate(-100%,-50%)`;
+}
+let parkPR = Math.min(devicePixelRatio || 1, 1.5), perfT = 0, perfAvg = 1 / 60;
+function parkPerf(dt) {
+  if (renderer.getPixelRatio() !== parkPR) renderer.setPixelRatio(parkPR);
+  perfAvg += (Math.min(dt, 0.1) - perfAvg) * 0.05; perfT += dt;
+  if (perfT > 2 && perfAvg > 1 / 48 && parkPR > 1) { parkPR = Math.max(1, parkPR - 0.25); perfT = 0; }   // slow device → fewer pixels, smoother motion
 }
 function parkLook(q) { return q ? [q.shape, q.palette, q.body, q.face, q.seed | 0].concat(PKEYS.map(k => Math.round((+q[k] || 0) * 100))).join('|') : ''; }
 function dropActor(o) { parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); if (o.sit) { const { bn, spot } = o.sit; bn.occ[spot] = null; } actors = actors.filter(x => x !== o); if (tapTarget === o) tapTarget = null; }
@@ -2807,9 +2813,10 @@ function loop(now){
 
   if (curPage==='park'){
     if (renderer.toneMapping!==THREE.NeutralToneMapping) renderer.toneMapping=THREE.NeutralToneMapping;   // keeps colours true (ACES washed them grey)
-    parkUpdate(dt,t); renderer.toneMappingExposure=PCOL.exposure; renderer.render(parkScene,parkCam); renderer.toneMappingExposure=1.12;
+    parkPerf(dt); parkUpdate(dt,t); renderer.toneMappingExposure=PCOL.exposure; renderer.render(parkScene,parkCam); renderer.toneMappingExposure=1.12;
   } else {
     if (renderer.toneMapping!==THREE.ACESFilmicToneMapping) renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    if (renderer.getPixelRatio()!==BASE_PR) renderer.setPixelRatio(BASE_PR);
     renderer.render(scene,camera);
   }
   if (TOUCH){ if (glFix!==DOM.glFix){ DOM.glFix=glFix; document.body.classList.toggle('glfix',glFix); } GLC.style.transform=`translate3d(0,${glFix?-OVER:scrollY-OVER}px,0)`; }   // pin the canvas to where the page is now
