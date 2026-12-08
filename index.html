@@ -1546,8 +1546,8 @@ function snapshot(c){
   if (!snap){ const c=document.createElement('canvas'); const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setPixelRatio(1); r.setSize(720,720,false); snap={r,scene:setupScene(r),cam:new THREE.PerspectiveCamera(26,1,0.1,100)}; }
   // photograph the exact creature on screen (same pose, mood, stand, bend)
   if (c){ return shoot(c); }
-  if (pet.stage!==5){ const t=spawnFrom({p:{...state},stand:pet.stand,mood:pet.moodKey,ry:drag.ry,rx:drag.rx}); const u=shoot(t); t.clear(); return u; }
-  return shoot(pet);
+  // the CREATE creature at rest, exactly its CREATE look: no mood pose, no squash/hop from the click
+  const t=spawnFrom({p:{...state},stand:pet.stand,mood:'basic',ry:drag.ry,rx:drag.rx}); const u=shoot(t); t.clear(); return u;
 }
 function shoot(cr){
   const parent=cr.holder.parent, py=cr.mover.position.y;
@@ -2208,7 +2208,6 @@ let parkPR = Math.min(devicePixelRatio || 1, 1.5), perfT = 0, perfAvg = 1 / 60;
 let shadowTick = 0;
 function parkPerf(dt) {
   if (renderer.getPixelRatio() !== parkPR) renderer.setPixelRatio(parkPR);
-  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (shadowTick++ & 1) === 0;   // shadow pass on every 2nd frame: ~half its cost
   perfAvg += (Math.min(dt, 0.1) - perfAvg) * 0.05; perfT += dt;
   if (perfT > 1.5 && perfAvg > 1 / 52 && parkPR > 1) { parkPR = Math.max(1, parkPR - 0.25); perfT = 0; }   // slow device → fewer pixels, smoother motion
 }
@@ -2831,7 +2830,7 @@ function loop(now){
     parkPerf(dt); parkUpdate(dt,t); renderer.toneMappingExposure=PCOL.exposure; renderer.render(parkScene,parkCam); renderer.toneMappingExposure=1.12;
   } else {
     if (renderer.toneMapping!==THREE.ACESFilmicToneMapping) renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    if (renderer.getPixelRatio()!==BASE_PR) renderer.setPixelRatio(BASE_PR); renderer.shadowMap.autoUpdate=true;
+    if (renderer.getPixelRatio()!==BASE_PR) renderer.setPixelRatio(BASE_PR);
     renderer.render(scene,camera);
   }
   if (TOUCH){ if (glFix!==DOM.glFix){ DOM.glFix=glFix; document.body.classList.toggle('glfix',glFix); } GLC.style.transform=`translate3d(0,${glFix?-OVER:scrollY-OVER}px,0)`; }   // pin the canvas to where the page is now
