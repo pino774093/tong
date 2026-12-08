@@ -309,6 +309,7 @@ body.camdrag #parkPage{cursor:grabbing}
 .pcol-btn{position:absolute;right:4.4vw;top:calc(50% - 118px);width:46px;height:46px;background:var(--ink);color:var(--white);font-family:var(--cond);font-weight:700;font-variation-settings:'wght' 700;font-size:11px;letter-spacing:.04em}
 .pcol{position:absolute;right:calc(4.4vw + 56px);top:50%;transform:translateY(-50%);width:250px;max-height:78vh;overflow:auto;background:var(--white);color:var(--ink);padding:12px 14px;display:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.4)}
 .pcol.on{display:block}
+#pcolBtn,#pcolPanel{display:none!important}   /* colour panel retired: values are baked into PCOL_DEFAULT */
 .pcol h4{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-variation-settings:'wght' 700;font-size:16px;letter-spacing:.05em;margin-bottom:8px}
 .pc-row{display:flex;align-items:center;gap:10px;padding:4px 0;font-family:var(--kr);font-size:13.5px;cursor:pointer}
 .pc-row input[type=color]{width:30px;height:24px;border:0;padding:0;background:none;cursor:pointer}
@@ -331,9 +332,9 @@ body.pwarp::after{opacity:1;transition:opacity .55s ease-in}
 .sitbtn{position:absolute;left:calc(6vw + 132px);bottom:6vh;width:70px;height:46px;background:var(--white);color:var(--ink);font-family:var(--kr);font-weight:600;font-variation-settings:'wght' 600;font-size:14px;display:none}
 @media (hover:none),(pointer:coarse){ .sitbtn.on{display:block} }
 @media (hover:none),(pointer:coarse){ .pprompt:not(.act){display:none} .pprompt.act b{display:none} }
-.pprompt.act{padding:0;background:none;display:flex;gap:4px}
+.pprompt.act{padding:0;background:none;display:flex;gap:4px}   /* placed beside the bench / friend by the park loop */
 .pprompt.act.on{pointer-events:auto}
-.pprompt.act button{background:var(--ink);color:var(--white);font:inherit;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.pprompt.act button{background:var(--ink);color:var(--white);font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 .pprompt.act button:hover{background:#2c3a33}
 .pprompt.act button:active{transform:scale(.96)}
 #socialBtns,#sitBtn{display:none!important}   /* replaced by the clickable prompts */
@@ -598,7 +599,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   <div class="pprompt act" id="pPrompt"><button type="button" data-act="hi"><b>E</b> 인사</button><button type="button" data-act="hug"><b>Q</b> 부비부비</button></div>
   <div class="social" id="socialBtns"><button id="hiBtn">인사</button><button id="hugBtn">부비</button></div>
   <button class="sitbtn" id="sitBtn">앉기</button>
-  <button class="pcol-btn" id="pcolBtn">COLOR</button>
+  <button class="pcol-btn" id="pcolBtn" hidden>COLOR</button>
   <div class="pcol" id="pcolPanel">
     <h4>COLOR <button id="pcolClose" aria-label="닫기">✕</button></h4>
     <div id="pcolRows"></div>
@@ -1786,7 +1787,7 @@ let parkDist = 26, parkZoom = 26, parkBuilt = false, parkSig = '';
 const ZOOM_MIN = 10, ZOOM_MAX = 48;
 const parkWorld = new THREE.Group(); parkScene.add(parkWorld);
 const obstacles = [];   // {x,z,r}
-const sun = new THREE.DirectionalLight(0xffe9cc, 2.1);   // warm, strong but soft sunlight
+const sun = new THREE.DirectionalLight(0xfff9f1, 2.1);   // near-white sun: creatures keep the colours they have on the main page (a warm sun turned yellow into orange)
 // cool sky light fills the shadows with a soft blue-green tint (like the film)
 const skyFill = new THREE.HemisphereLight(0xe3eee8, 0x7f9585, 0.42); parkScene.add(skyFill);   // sky above, earthy bounce below: shapes get a natural top-to-bottom gradient and shadows keep detail
 sun.position.set(13, 12, 10); sun.castShadow = true;   // low sun → long soft shadows falling up-left
@@ -1804,9 +1805,10 @@ const AO_TEX = (() => { const c = document.createElement('canvas'); c.width = c.
 const AO_MAT = new THREE.MeshBasicMaterial({ map: AO_TEX, transparent: true, depthWrite: false, opacity: 0.68, fog: false });
 const AO_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const PCMAT = new Map();   // softer-glossy versions of creature materials for the island
+// parkMat: creatures are tone-mapped with ACES like on the main page, so they keep their main-page colours
 function parkMat(m) {
   if (m === EYE_MAT) return m;
-  if (!PCMAT.has(m)) { const c = m.clone(); c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = PCOL.cRough; c.envMapIntensity = 0.55; c.emissive = m.color.clone().multiplyScalar(0.035); jellyfy(c, c.color); c.userData.rim.multiplyScalar(PCOL.cRim); PCMAT.set(m, c); }
+  if (!PCMAT.has(m)) { const c = m.clone(); c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = PCOL.cRough; c.envMapIntensity = 0.55; c.emissive = m.color.clone().multiplyScalar(0.035); jellyfy(c, c.color); { const j = c.onBeforeCompile; c.onBeforeCompile = (sh, r) => { j(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', '#if defined( TONE_MAPPING )\n gl_FragColor.rgb = ACESFilmicToneMapping( gl_FragColor.rgb * 0.85 );\n#endif'); }; c.customProgramCacheKey = () => 'jelly-park-aces'; } c.userData.rim.multiplyScalar(PCOL.cRim); PCMAT.set(m, c); }
   return PCMAT.get(m);
 }
 /* ---- island palette (editable from the COLOR panel) ---- */
@@ -2192,6 +2194,16 @@ function netLeave() {
   NET.ch = null; NET.ready = false; NET.pres = {};
   NET.rem.forEach(r => netDrop(r)); NET.rem.clear(); netCount();
 }
+// screen position beside a thing, on the side AWAY from the player: the button covers neither the target nor you
+const _bA = new THREE.Vector3(), _bB = new THREE.Vector3(), _bR = new THREE.Vector3(), _bP = new THREE.Vector3();
+function besideTf(x, y, z, r) {
+  _bR.setFromMatrixColumn(parkCam.matrixWorld, 0).setY(0).normalize();
+  _bA.set(x, y, z).project(parkCam); _bB.set(x, y, z).addScaledVector(_bR, r).project(parkCam); _bP.set(player.x, y, player.z).project(parkCam);
+  const ax = (_bA.x + 1) / 2 * VW, ay = (1 - _bA.y) / 2 * CH, dx = Math.abs(_bB.x - _bA.x) / 2 * VW + 10, px = (_bP.x + 1) / 2 * VW;
+  let right = ax >= px - 4;                       // player on the left → go right, and vice versa
+  if (right && ax + dx + 190 > VW) right = false; if (!right && ax - dx - 190 < 0) right = true;
+  return right ? `translate(${ax + dx}px,${ay}px) translate(0,-50%)` : `translate(${ax - dx}px,${ay}px) translate(-100%,-50%)`;
+}
 function parkLook(q) { return q ? [q.shape, q.palette, q.body, q.face, q.seed | 0].concat(PKEYS.map(k => Math.round((+q[k] || 0) * 100))).join('|') : ''; }
 function dropActor(o) { parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); if (o.sit) { const { bn, spot } = o.sit; bn.occ[spot] = null; } actors = actors.filter(x => x !== o); if (tapTarget === o) tapTarget = null; }
 function netDrop(r) { const o = r.actor; if (!o) return; parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); actors = actors.filter(x => x !== o); r.actor = null; }
@@ -2500,9 +2512,12 @@ function playerSocial(type) {
 }
 $('#hiBtn').addEventListener('click', () => playerSocial('greet'));
 $('#sitBtn').addEventListener('click', () => playerSit());
-// the floating prompts are buttons too: click/tap them instead of pressing E / Q / F
-['#pPrompt', '#sitPrompt'].forEach(s => $(s).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; e.stopPropagation();
-  const a = b.dataset.act; if (a === 'hi') playerSocial('greet'); else if (a === 'hug') playerSocial('cuddle'); else if (a === 'sit') playerSit(); }));
+// the action buttons (인사 / 부비부비 / 앉기): one window-level listener, captured first so nothing else can swallow the press
+addEventListener('pointerdown', e => {
+  if (curPage !== 'park') return; const b = e.target.closest && e.target.closest('.pprompt.act.on [data-act]'); if (!b) return;
+  e.stopPropagation(); e.preventDefault(); const a = b.dataset.act;
+  if (a === 'hi') playerSocial('greet'); else if (a === 'hug') playerSocial('cuddle'); else if (a === 'sit') playerSit();
+}, { capture: true });
 $('#hugBtn').addEventListener('click', () => playerSocial('cuddle'));
 
 // ---- simulation ----
@@ -2647,12 +2662,11 @@ function parkUpdate(dt, t) {
     sp.classList.toggle('on', !!bn || !!player.sit); sbtn.classList.toggle('on', !!bn || !!player.sit);
     { const t = player.sit ? '일어나기' : '앉기'; if (sp.dataset.t !== t) { sp.dataset.t = t; sp.innerHTML = `<button type="button" data-act="sit"><b>F</b> ${t}</button>`; } }
     const ref = player.sit ? player : bn;
-    if (ref) { const w = new THREE.Vector3(ref.x ?? 0, 1.6, ref.z ?? 0); w.project(parkCam); sp.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * CH}px) translate(-50%,-100%)`; } }
+    if (ref) sp.style.transform = besideTf(ref.x ?? 0, 0.7, ref.z ?? 0, 1.7); }
   // action prompt over the nearest friend
   { const f = !player.inter && nearestFriend(), pe = $('#pPrompt'), sb = $('#socialBtns');
     pe.classList.toggle('on', !!f); sb.classList.toggle('on', !!f);
-    if (f) { const w = new THREE.Vector3(); f.wrap.localToWorld(w.set(0, f.c.size.y * 1.15, 0)); w.project(parkCam);
-      pe.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * CH - 30}px) translate(-50%,-100%)`; } }
+    if (f) pe.style.transform = besideTf(f.wrap.position.x, f.c.size.y * PARK.scale * 0.5 + (f.y || 0), f.wrap.position.z, f.rad * 1.5 + 0.35); }
   // name tags: player + creatures near the player
   const v = new THREE.Vector3();
   for (const o of actors) {
