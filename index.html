@@ -330,7 +330,13 @@ body.pwarp::after{opacity:1;transition:opacity .55s ease-in}
 .social.on{display:flex}
 .sitbtn{position:absolute;left:calc(6vw + 132px);bottom:6vh;width:70px;height:46px;background:var(--white);color:var(--ink);font-family:var(--kr);font-weight:600;font-variation-settings:'wght' 600;font-size:14px;display:none}
 @media (hover:none),(pointer:coarse){ .sitbtn.on{display:block} }
-@media (hover:none),(pointer:coarse){ .pprompt{display:none} }
+@media (hover:none),(pointer:coarse){ .pprompt:not(.act){display:none} .pprompt.act b{display:none} }
+.pprompt.act{padding:0;background:none;display:flex;gap:4px}
+.pprompt.act.on{pointer-events:auto}
+.pprompt.act button{background:var(--ink);color:var(--white);font:inherit;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.pprompt.act button:hover{background:#2c3a33}
+.pprompt.act button:active{transform:scale(.96)}
+#socialBtns,#sitBtn{display:none!important}   /* replaced by the clickable prompts */
 .zoom{position:absolute;right:4.4vw;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
 .zoom button{width:46px;height:46px;background:var(--white);color:var(--ink);font-family:var(--cond);font-weight:700;font-variation-settings:'wght' 700;font-size:26px;line-height:1;box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
 .zoom button:active{transform:scale(.94)}
@@ -588,8 +594,8 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   <div class="zoom"><button id="zoomIn" aria-label="확대">+</button><button id="zoomOut" aria-label="축소">−</button></div>
   <div id="parkTags"></div>
   <div class="pprompt" id="portalPrompt">들어가면 <b>ARCHIVE</b></div>
-  <div class="pprompt" id="sitPrompt"><b>F</b> 앉기</div>
-  <div class="pprompt" id="pPrompt"><b>E</b> 인사 <b>Q</b> 부비부비</div>
+  <div class="pprompt act" id="sitPrompt"></div>
+  <div class="pprompt act" id="pPrompt"><button type="button" data-act="hi"><b>E</b> 인사</button><button type="button" data-act="hug"><b>Q</b> 부비부비</button></div>
   <div class="social" id="socialBtns"><button id="hiBtn">인사</button><button id="hugBtn">부비</button></div>
   <button class="sitbtn" id="sitBtn">앉기</button>
   <button class="pcol-btn" id="pcolBtn">COLOR</button>
@@ -1949,7 +1955,7 @@ function buildIsland() {
     const root = add(new THREE.Mesh(new THREE.CylinderGeometry(0.42 * s, 0.5 * s, 0.14, 10), pmat('trunk'))); root.position.y = 0.07; g.add(root);
     if (!PM[key + 'f']) PM[key + 'f'] = new THREE.MeshStandardMaterial({ color: PCOL[key], roughness: 0.92, envMapIntensity: 0.5 });   // matte foliage
     [[0, 2.35, 0, 1.15], [0.62, 2.05, 0.25, 0.8], [-0.55, 2.1, -0.2, 0.85], [0.1, 2.0, -0.62, 0.75], [-0.15, 2.95, 0.15, 0.7]].forEach(([cx, cy, cz, r]) => {
-      const b = add(new THREE.Mesh(new THREE.SphereGeometry(r * s * 1.06, 22, 16), PM[key + 'f'])); b.position.set(cx * s, cy * s, cz * s); bendNormals(b.geometry, b.position, new THREE.Vector3(0, 2.4 * s, 0), 0.62); g.add(b); });   // one soft canopy mass, not separate balls
+      const b = add(new THREE.Mesh(new THREE.SphereGeometry(r * s * 1.06, 22, 16), PM[key + 'f'])); b.position.set(cx * s, cy * s, cz * s); bendNormals(b.geometry, b.position, new THREE.Vector3(0, 2.4 * s, 0), 0.8); g.add(b); });   // one soft canopy mass, not separate balls
     parkWorld.add(g); obstacles.push({ x, z, r: 0.75 * s });
   };
   [[9, -6, 1.2, 'tree1'], [11, 1, 1, 'tree2'], [6.5, -10.5, 0.9, 'tree3'], [-5, -10.5, 1.15, 'tree1'], [-11, -3, 1, 'tree2'],
@@ -1957,7 +1963,7 @@ function buildIsland() {
   // bushes
   [[2.6, -9.2], [-1.2, -9.4], [9.6, 4.3], [-10.3, -6.8], [1.8, 12.2], [-12.2, 1.4]].forEach(([x, z], i) => {
     const g = new THREE.Group(); g.position.set(x, 0, z);
-    [[0, 0.42, 0, 0.55], [0.45, 0.32, 0.1, 0.42], [-0.42, 0.3, -0.05, 0.4]].forEach(([cx, cy, cz, r]) => { const b = add(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), PM[['tree2', 'tree3', 'tree1'][i % 3] + 'f'])); b.position.set(cx, cy, cz); bendNormals(b.geometry, b.position, new THREE.Vector3(0, 0.3, 0), 0.6); g.add(b); });
+    [[0, 0.42, 0, 0.55], [0.45, 0.32, 0.1, 0.42], [-0.42, 0.3, -0.05, 0.4]].forEach(([cx, cy, cz, r]) => { const b = add(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), PM[['tree2', 'tree3', 'tree1'][i % 3] + 'f'])); b.position.set(cx, cy, cz); bendNormals(b.geometry, b.position, new THREE.Vector3(0, 0.3, 0), 0.8); g.add(b); });
     parkWorld.add(g); obstacles.push({ x, z, r: 0.8 });
   });
   // ---- wooden benches with slats and gaps ----
@@ -2034,10 +2040,10 @@ function bendNormals(geo, off, centre, k) {
   n.needsUpdate = true;
 }
 const ENV_GLSL = {
-  leaf:  'diffuseColor.rgb *= 0.93 + en(vEW * 0.9) * 0.12; diffuseColor.rgb *= mix(vec3(0.80, 0.87, 0.88), vec3(1.05, 1.04, 0.97), up);',
-  wood:  'diffuseColor.rgb *= 0.92 + en(vec3(vEW.x * 5.0, vEW.y * 0.8, vEW.z * 5.0)) * 0.14; diffuseColor.rgb *= mix(0.7, 1.0, smoothstep(0.0, 0.6, vEW.y)); diffuseColor.rgb *= mix(0.9, 1.03, up);',
-  stone: 'diffuseColor.rgb *= 0.95 + en(vEW * 2.5) * 0.08; diffuseColor.rgb *= mix(0.78, 1.0, smoothstep(0.0, 0.45, vEW.y)); diffuseColor.rgb *= mix(0.9, 1.03, up);',
-  side:  'diffuseColor.rgb *= mix(0.68, 1.0, smoothstep(-5.0, -0.2, vEW.y)); diffuseColor.rgb *= 0.95 + en(vEW * 0.6) * 0.08;'
+  leaf:  'diffuseColor.rgb *= 0.88 + en(vEW * 0.9) * 0.22; diffuseColor.rgb *= mix(vec3(0.60, 0.70, 0.74), vec3(1.10, 1.08, 0.97), smoothstep(0.1, 0.95, up));',
+  wood:  'diffuseColor.rgb *= 0.86 + en(vec3(vEW.x * 5.0, vEW.y * 0.8, vEW.z * 5.0)) * 0.24; diffuseColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 0.8, vEW.y)); diffuseColor.rgb *= mix(0.82, 1.05, up);',
+  stone: 'diffuseColor.rgb *= 0.9 + en(vEW * 2.5) * 0.15; diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, 0.6, vEW.y)); diffuseColor.rgb *= mix(0.82, 1.05, up);',
+  side:  'diffuseColor.rgb *= mix(0.5, 1.0, smoothstep(-5.0, -0.2, vEW.y)); diffuseColor.rgb *= 0.9 + en(vEW * 0.6) * 0.15;'
 };
 function envShade(m, kind) {
   if (!m || m.userData.envShade) return; m.userData.envShade = kind;
@@ -2054,7 +2060,7 @@ float en(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
              mix(mix(eh(i + vec3(0.0, 0.0, 1.0)), eh(i + vec3(1.0, 0.0, 1.0)), f.x), mix(eh(i + vec3(0.0, 1.0, 1.0)), eh(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n{ float up = normalize(vEN).y * 0.5 + 0.5; ' + ENV_GLSL[kind] + ' }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (kind === 'leaf'
-        ? '{ float tr = pow(max(0.0, dot(normalize(vEN), -normalize(vec3(13.0, 12.0, 10.0)))), 1.5); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 1.05, 0.8) * tr * 0.10; }' : ''));
+        ? '{ float tr = pow(max(0.0, dot(normalize(vEN), -normalize(vec3(13.0, 12.0, 10.0)))), 1.5); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 1.05, 0.8) * tr * 0.2; }' : ''));
   };
   m.needsUpdate = true;
 }
@@ -2139,20 +2145,25 @@ function enterPark() {
     portalArmed = false; return; }
   parkSig = sig;
   actors.forEach(o => { parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); }); actors = []; NET.rem.forEach(r => r.actor = null);
-  // player = the creature on the CREATE screen right now
-  player = makeActor({ name: $('#petName').value.trim() || 'YOU', p: { ...state }, stand: pet.stand, mood: 'basic', ry: 0, rx: 0 }, true);
+  // player = the user's own creature: the one on CREATE if it is one of theirs, otherwise their latest adopted one; never adopted → the CREATE creature
+  const meNow = parkLook(state), own = archive.filter(a => a.p);
+  const pick = own.find(a => parkLook(a.p) === meNow) || own[0];
+  player = pick ? makeActor({ name: pick.name || 'YOU', p: { ...pick.p }, stand: pick.stand !== false, mood: 'basic', ry: 0, rx: 0 }, true)
+                : makeActor({ name: $('#petName').value.trim() || 'YOU', p: { ...state }, stand: pet.stand, mood: 'basic', ry: 0, rx: 0 }, true);
+  player.look = pick ? parkLook(pick.p) : meNow; player.src = pick || null;
   player.x = 0; player.z = 4.2; player.heading = Math.PI; portalArmed = false; actors.push(player);
   const friends = [
     { name: '통이', p: PRESETS.tong, mood: 'basic' }, { name: '꼬미', p: PRESETS.komi, mood: 'happy' },
     { name: '핑크', p: PRESETS.pink, mood: 'shy' }, { name: '주황', p: PRESETS.orange, mood: 'lazy' }, { name: '초록', p: PRESETS.green, mood: 'basic' }];
-  // never meet a copy of yourself: drop anything that looks exactly like the creature you're playing
-  const look = q => q ? [q.shape, q.palette, q.body, q.face, q.seed | 0].concat(PKEYS.map(k => Math.round((+q[k] || 0) * 100))).join('|') : '';
-  const meLook = look(state);
-  const mine = archive.filter(a => a.p && look(a.p) !== meLook).slice(0, 6);
-  const seen = new Set(mine.map(a => a.no + a.name)), mySid = new Set(archive.map(a => a.sid).filter(Boolean));
-  const others = online.filter(a => !seen.has(a.no + a.name) && !mySid.has(a.sid) && look(a.p) !== meLook).sort(() => Math.random() - 0.5);   // creatures made by everyone
-  const list = mine.concat(friends, others).slice(0, PARK.maxNPC);
-  list.forEach(a => { const n = makeActor({ ...a, p: { ...a.p }, stand: a.stand !== false }, false); const [x, z] = freeSpot(n.rad); n.x = x; n.z = z; actors.push(n); });
+  // no duplicates: every creature appears once — never a copy of you, never the same creature twice
+  const used = new Set([player.look]);
+  const once = a => { if (!a || !a.p) return false; const k = parkLook(a.p); if (used.has(k)) return false; used.add(k); return true; };
+  const mine = own.filter(a => a !== pick && once(a)).slice(0, 6);
+  const mySid = new Set(archive.map(a => a.sid).filter(Boolean));
+  const fr = friends.filter(once);
+  const others = online.filter(a => !mySid.has(a.sid)).sort(() => Math.random() - 0.5).filter(once);   // creatures made by everyone
+  const list = mine.concat(fr, others).slice(0, PARK.maxNPC);
+  list.forEach(a => { const n = makeActor({ ...a, p: { ...a.p }, stand: a.stand !== false }, false); n.look = parkLook(a.p); const [x, z] = freeSpot(n.rad); n.x = x; n.z = z; actors.push(n); });
   netCount(); if (NET.ready) { netSync(); netTrack(); } else netJoin();
   parkCam.position.set(player.x, parkDist * 0.78, player.z + parkDist * 0.62); parkCam.lookAt(player.x, 0, player.z - parkDist * 0.18);
 }
@@ -2181,6 +2192,8 @@ function netLeave() {
   NET.ch = null; NET.ready = false; NET.pres = {};
   NET.rem.forEach(r => netDrop(r)); NET.rem.clear(); netCount();
 }
+function parkLook(q) { return q ? [q.shape, q.palette, q.body, q.face, q.seed | 0].concat(PKEYS.map(k => Math.round((+q[k] || 0) * 100))).join('|') : ''; }
+function dropActor(o) { parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); if (o.sit) { const { bn, spot } = o.sit; bn.occ[spot] = null; } actors = actors.filter(x => x !== o); if (tapTarget === o) tapTarget = null; }
 function netDrop(r) { const o = r.actor; if (!o) return; parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); actors = actors.filter(x => x !== o); r.actor = null; }
 function netSync() {
   const live = new Set();
@@ -2194,7 +2207,8 @@ function netSync() {
     const o = makeActor(a, false); o.remote = key; o.tag.classList.add('net');
     if (keep) { o.x = keep.x; o.z = keep.z; o.heading = keep.h; o.net = keep.net; }
     else { o.x = clamp(+meta.x || 0, -PARK.R, PARK.R); o.z = clamp(+meta.z || 0, -PARK.R, PARK.R); o.c.hop(); }
-    r.actor = o; actors.push(o);
+    r.actor = o; actors.push(o); o.look = parkLook(a.p);
+    actors.filter(n => !n.isPlayer && !n.remote && n.look === o.look).forEach(n => { if (n.inter) endInter(n); dropActor(n); });   // the real owner is here: hide the stand-in copy
   }
   for (const [key, r] of NET.rem) if (!live.has(key)) { netDrop(r); NET.rem.delete(key); }
   netCount();
@@ -2486,6 +2500,9 @@ function playerSocial(type) {
 }
 $('#hiBtn').addEventListener('click', () => playerSocial('greet'));
 $('#sitBtn').addEventListener('click', () => playerSit());
+// the floating prompts are buttons too: click/tap them instead of pressing E / Q / F
+['#pPrompt', '#sitPrompt'].forEach(s => $(s).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; e.stopPropagation();
+  const a = b.dataset.act; if (a === 'hi') playerSocial('greet'); else if (a === 'hug') playerSocial('cuddle'); else if (a === 'sit') playerSit(); }));
 $('#hugBtn').addEventListener('click', () => playerSocial('cuddle'));
 
 // ---- simulation ----
@@ -2628,7 +2645,7 @@ function parkUpdate(dt, t) {
   // bench prompt
   { const bn = !player.sit && !player.inter && nearBench(player), sp = $('#sitPrompt'), sbtn = $('#sitBtn');
     sp.classList.toggle('on', !!bn || !!player.sit); sbtn.classList.toggle('on', !!bn || !!player.sit);
-    sp.innerHTML = player.sit ? '<b>F</b> 일어나기' : '<b>F</b> 앉기'; sbtn.textContent = player.sit ? '일어나기' : '앉기';
+    { const t = player.sit ? '일어나기' : '앉기'; if (sp.dataset.t !== t) { sp.dataset.t = t; sp.innerHTML = `<button type="button" data-act="sit"><b>F</b> ${t}</button>`; } }
     const ref = player.sit ? player : bn;
     if (ref) { const w = new THREE.Vector3(ref.x ?? 0, 1.6, ref.z ?? 0); w.project(parkCam); sp.style.transform = `translate(${(w.x + 1) / 2 * VW}px,${(1 - w.y) / 2 * CH}px) translate(-50%,-100%)`; } }
   // action prompt over the nearest friend
