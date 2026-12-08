@@ -1596,7 +1596,7 @@ const SB={
       const rows=await r.json();
       online=rows.map(row=>{ const a=row.data&&typeof row.data.code==='string'?sanePet(unpackPet(row.data.code)):null; if(!a) return null;
         const R=rule(a.p.shape); return {...a, sid:row.id, clones:R.clones, eyes:R.eyes, size:(row.data.size|0)||null, shape:a.p.shape}; }).filter(Boolean);
-      this.last=performance.now(); $('#nAll').textContent=online.length;
+      this.last=performance.now(); $('#nAll').textContent=online.length; if (curPage==='park') parkTopUp();
       if (arcTab==='all') renderArchive();
     }catch(e){ console.warn('online archive',e); $('#nAll').textContent='—'; }
     this.busy=false;
@@ -2164,8 +2164,8 @@ function enterPark() {
   const mySid = new Set(archive.map(a => a.sid).filter(Boolean));
   const fr = friends.filter(once);
   const others = online.filter(a => !mySid.has(a.sid)).sort(() => Math.random() - 0.5).filter(once);   // creatures made by everyone
-  const list = mine.concat(fr, others).slice(0, PARK.maxNPC);
-  list.forEach(a => { const n = makeActor({ ...a, p: { ...a.p }, stand: a.stand !== false }, false); n.look = parkLook(a.p); const [x, z] = freeSpot(n.rad); n.x = x; n.z = z; actors.push(n); });
+  const list = mine.concat(others, fr).slice(0, PARK.maxNPC);   // ARCHIVE creatures first; the five preset friends only fill empty spots
+  list.forEach(a => { const n = makeActor({ ...a, p: { ...a.p }, stand: a.stand !== false }, false); n.look = parkLook(a.p); n.preset = fr.includes(a); const [x, z] = freeSpot(n.rad); n.x = x; n.z = z; actors.push(n); });
   netCount(); if (NET.ready) { netSync(); netTrack(); } else netJoin();
   parkCam.position.set(player.x, parkDist * 0.78, player.z + parkDist * 0.62); parkCam.lookAt(player.x, 0, player.z - parkDist * 0.18);
 }
@@ -2205,10 +2205,25 @@ function besideTf(x, y, z, r) {
   return right ? `translate(${ax + dx}px,${ay}px) translate(0,-50%)` : `translate(${ax - dx}px,${ay}px) translate(-100%,-50%)`;
 }
 let parkPR = Math.min(devicePixelRatio || 1, 1.5), perfT = 0, perfAvg = 1 / 60;
+let shadowTick = 0;
 function parkPerf(dt) {
   if (renderer.getPixelRatio() !== parkPR) renderer.setPixelRatio(parkPR);
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (shadowTick++ & 1) === 0;   // shadow pass on every 2nd frame: ~half its cost
   perfAvg += (Math.min(dt, 0.1) - perfAvg) * 0.05; perfT += dt;
-  if (perfT > 2 && perfAvg > 1 / 48 && parkPR > 1) { parkPR = Math.max(1, parkPR - 0.25); perfT = 0; }   // slow device → fewer pixels, smoother motion
+  if (perfT > 1.5 && perfAvg > 1 / 52 && parkPR > 1) { parkPR = Math.max(1, parkPR - 0.25); perfT = 0; }   // slow device → fewer pixels, smoother motion
+}
+// the ARCHIVE list arrives from the server a moment after you enter → bring those creatures into the park (no duplicates; preset friends make room)
+function parkTopUp() {
+  if (!player || curPage !== 'park') return;
+  const used = new Set(actors.map(o => o.look)), mySid = new Set(archive.map(a => a.sid).filter(Boolean));
+  const add = online.filter(a => a.p && !mySid.has(a.sid) && !used.has(parkLook(a.p)));
+  for (const a of add) {
+    const npcs = actors.filter(o => !o.isPlayer && !o.remote);
+    if (npcs.length >= PARK.maxNPC) { const f = npcs.find(o => o.preset && !o.inter && !o.sit); if (!f) break; dropActor(f); }
+    const n = makeActor({ ...a, p: { ...a.p }, stand: a.stand !== false }, false); n.look = parkLook(a.p); used.add(n.look);
+    const [x, z] = freeSpot(n.rad); n.x = x; n.z = z; actors.push(n); n.c.hop();
+  }
+  netCount();
 }
 function parkLook(q) { return q ? [q.shape, q.palette, q.body, q.face, q.seed | 0].concat(PKEYS.map(k => Math.round((+q[k] || 0) * 100))).join('|') : ''; }
 function dropActor(o) { parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); if (o.sit) { const { bn, spot } = o.sit; bn.occ[spot] = null; } actors = actors.filter(x => x !== o); if (tapTarget === o) tapTarget = null; }
@@ -2816,7 +2831,7 @@ function loop(now){
     parkPerf(dt); parkUpdate(dt,t); renderer.toneMappingExposure=PCOL.exposure; renderer.render(parkScene,parkCam); renderer.toneMappingExposure=1.12;
   } else {
     if (renderer.toneMapping!==THREE.ACESFilmicToneMapping) renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    if (renderer.getPixelRatio()!==BASE_PR) renderer.setPixelRatio(BASE_PR);
+    if (renderer.getPixelRatio()!==BASE_PR) renderer.setPixelRatio(BASE_PR); renderer.shadowMap.autoUpdate=true;
     renderer.render(scene,camera);
   }
   if (TOUCH){ if (glFix!==DOM.glFix){ DOM.glFix=glFix; document.body.classList.toggle('glfix',glFix); } GLC.style.transform=`translate3d(0,${glFix?-OVER:scrollY-OVER}px,0)`; }   // pin the canvas to where the page is now
