@@ -133,7 +133,10 @@ body.navhide .nav{transform:translateY(-120%);opacity:0;pointer-events:none}   /
 #lab{position:relative;height:100vh;height:100svh;min-height:600px;border-top:1px solid var(--line);overflow:hidden}
 #labPad{position:absolute;inset:0;touch-action:none;cursor:grab;z-index:2}
 #labPad:active{cursor:grabbing}
-.cas-title{position:absolute;left:4.4vw;top:calc(36px + clamp(26px,2.6vw,40px));z-index:3;font-family:var(--big);font-weight:900;font-variation-settings:'wght' 900;font-size:clamp(48px,6vw,104px);line-height:.95;pointer-events:none}
+.cas-title{position:absolute;left:4.4vw;top:calc(36px + clamp(26px,2.6vw,40px));z-index:3;font-family:var(--big);font-weight:900;font-variation-settings:'wght' 900;font-size:clamp(60px,8vw,140px);line-height:.95;pointer-events:none}
+.cas-title{display:flex;align-items:flex-end;gap:18px}
+.cas-sub{font-family:var(--krx);font-weight:400;font-variation-settings:'wght' 400;font-size:clamp(12px,0.95vw,15px);line-height:1.5;letter-spacing:.01em;color:var(--white);margin-bottom:.55em;white-space:nowrap}
+@media (max-width:900px){ .cas-title{flex-direction:column;align-items:flex-start;gap:6px} .cas-sub{font-size:11.5px;margin:0} }
 .cas-side{position:absolute;right:4.4vw;top:50%;transform:translateY(-46%);z-index:3;display:flex;flex-direction:row-reverse;gap:6px;align-items:flex-start}
 .cas-tabs{display:flex;flex-direction:column;gap:4px}
 .cas-tabs button{width:46px;height:46px;background:rgba(255,255,255,.35);display:grid;place-items:center;transition:.15s;backdrop-filter:blur(6px)}
@@ -247,7 +250,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .tc-txt{flex:1;min-width:0}
 .kr-sub{font-family:var(--krx);font-weight:400;font-variation-settings:'wght' 400;font-size:clamp(17px,1.6vw,26px);color:var(--white);margin-top:.6em;letter-spacing:.01em}   /* pure white; contrast with the heavy English title comes from the light weight */
 .adopt-head{display:flex;align-items:flex-end;gap:2.4vw;flex-wrap:wrap}
-.adopt-head .kr-sub{margin:0 0 1.2vw}
+.adopt-head .kr-sub{margin:0 0 1.2vw;font-size:clamp(14px,1.2vw,20px)}
 #nextStep small{display:block;font-family:var(--kr);font-size:12px;font-weight:400;font-variation-settings:'wght' 400;opacity:.75;margin-top:1px;letter-spacing:0}
 .tc-go{width:clamp(90px,10vw,150px);aspect-ratio:1;border-radius:50%;background:var(--white);color:var(--ink);display:grid;place-items:center;font-family:var(--big);font-weight:900;font-variation-settings:'wght' 900;font-size:clamp(40px,4.5vw,70px);flex:0 0 auto;transition:transform .4s cubic-bezier(.2,1.4,.4,1)}
 .tc-go:hover{transform:scale(1.08) translateX(6px)}
@@ -309,6 +312,9 @@ body.camdrag #parkPage{cursor:grabbing}
 .pcol h4{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-variation-settings:'wght' 700;font-size:16px;letter-spacing:.05em;margin-bottom:8px}
 .pc-row{display:flex;align-items:center;gap:10px;padding:4px 0;font-family:var(--kr);font-size:13.5px;cursor:pointer}
 .pc-row input[type=color]{width:30px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+.pc-row em{margin-left:auto;font-style:normal;font-family:var(--cond);font-size:11px;letter-spacing:.04em;opacity:.55}
+.pc-sec{font-family:var(--cond);font-weight:700;font-size:11px;letter-spacing:.1em;opacity:.5;margin:10px 0 4px;text-transform:uppercase}
+.pc-row.wide span{display:flex}
 .pc-row.wide{flex-direction:column;align-items:stretch;gap:2px;margin:6px 0 10px}
 .pprompt{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--white);font-family:var(--kr);font-size:12.5px;padding:4px 10px;white-space:nowrap;opacity:0;transition:opacity .2s}
 .pprompt.on{opacity:1}
@@ -406,7 +412,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   .cas-tabs button{width:auto;flex:1;height:40px}
   .cas-tabs{width:100%}
   .cas-panel{width:100%;max-height:36vh;max-height:36svh;padding:10px 12px 8px}
-  .cas-title{top:58px;font-size:40px}
+  .cas-title{top:58px;font-size:48px}
   .cas-tabs button{height:30px;font-size:15px}
   /* phones: everything in the panel a size smaller */
   .cas-side{left:8vw;right:8vw;bottom:12px}
@@ -431,7 +437,6 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   .cert-photo{border-right:0;border-bottom:2px solid var(--white)}
   .nav{gap:10px;font-size:12px}
 }
-#pcolBtn,#pcolPanel{display:none!important}
 .snd-btn{position:absolute;right:4.4vw;top:72px;z-index:6;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.85);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(0,0,0,.35);cursor:pointer}
 .snd-btn svg{width:22px;height:22px}
 .snd-btn .x{display:none} .snd-btn.off .x{display:block} .snd-btn.off .w{display:none}
@@ -492,7 +497,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
 <img class="hero-logo page-logo go-home" data-logo alt="TONG" title="HOME">
 <section id="lab" class="z2">
   <div id="labPad"></div>
-  <div class="cas-title">CREATE</div>
+  <div class="cas-title">CREATE<span class="cas-sub">행성 '엑스트루다'의 입체화 시스템을 통해<br>당신의 생명체를 만들어 보세요.</span></div>
   <div class="cas-side">
     <div class="cas-tabs" id="casTabs">
       <button data-tab="shape" class="on">01</button>
@@ -523,7 +528,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
 </section>
 
 <section id="adopt">
-  <div class="adopt-head"><div class="giant" style="font-size:clamp(90px,13vw,220px)">ADOPT</div><div class="kr-sub">이름을 지어주고 데려가세요</div></div>
+  <div class="adopt-head"><div class="giant" style="font-size:clamp(80px,11.2vw,190px)">ADOPT</div><div class="kr-sub">이름을 지어주고 데려가세요</div></div>
   <div class="adopt-grid">
     <div class="cert" id="cert">
       <div class="cert-photo"><img id="certImg" alt=""><span class="no" id="certNo">EXT-00000</span></div>
@@ -587,7 +592,7 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
   <div class="pprompt" id="pPrompt"><b>E</b> 인사 <b>Q</b> 부비부비</div>
   <div class="social" id="socialBtns"><button id="hiBtn">인사</button><button id="hugBtn">부비</button></div>
   <button class="sitbtn" id="sitBtn">앉기</button>
-  <button class="pcol-btn" id="pcolBtn" hidden>COLOR</button>
+  <button class="pcol-btn" id="pcolBtn">COLOR</button>
   <div class="pcol" id="pcolPanel">
     <h4>COLOR <button id="pcolClose" aria-label="닫기">✕</button></h4>
     <div id="pcolRows"></div>
@@ -748,7 +753,6 @@ const QR = (() => {
   }
   return { encode, svg };
 })();
-
 
 /* ================= RULES ================= */
 const SHAPES = {
@@ -1112,8 +1116,6 @@ class Creature{
   }
 }
 
-
-
 /* ============ RENDERER ============ */
 function setupScene(r){
   r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.12; r.outputColorSpace=THREE.SRGBColorSpace;
@@ -1130,7 +1132,7 @@ const TOUCH=matchMedia('(hover:none),(pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.75:2));   // sharp edges on retina screens
 let OVER=0; const GLC=$('#gl');
 if (TOUCH) document.body.classList.add('glsync');
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.VSMShadowMap;   // soft, blurry shadow edges
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap;   // PCF + shadow.radius = soft but clearly defined shadows
 const scene=setupScene(renderer);
 const camera=new THREE.PerspectiveCamera(26,1,0.1,200); camera.position.set(0,0,10);
 let VW=1,VH=1,WV=1,HV=1,MOBILE=false, CH=1, CY=0.5, PXW=1, lastW=0, lastH=0;
@@ -1768,7 +1770,8 @@ const PARK = {
   playerSpeed: 4.2, // units per second
 };
 const parkScene = setupScene(renderer);
-parkScene.environmentIntensity = 0.55;
+parkScene.environmentIntensity = 0.16;   // reflections only — too much of this flattens everything
+parkScene.fog = new THREE.Fog(0xe6e5d6, 32, 76);   // gentle atmospheric depth: only the far side softens (follows zoom)
 const parkCam = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
 let camYaw = 0, camPitch = 0, camYawT = 0, camPitchT = 0;   // small drag-to-orbit offsets
 const CAM_PHI0 = Math.atan2(0.78, 0.62), CAM_L = Math.hypot(0.78, 0.62);
@@ -1777,32 +1780,42 @@ let parkDist = 26, parkZoom = 26, parkBuilt = false, parkSig = '';
 const ZOOM_MIN = 10, ZOOM_MAX = 48;
 const parkWorld = new THREE.Group(); parkScene.add(parkWorld);
 const obstacles = [];   // {x,z,r}
-const sun = new THREE.DirectionalLight(0xfff4e4, 1.7);
+const sun = new THREE.DirectionalLight(0xffe9cc, 2.1);   // warm, strong but soft sunlight
+// cool sky light fills the shadows with a soft blue-green tint (like the film)
+const skyFill = new THREE.HemisphereLight(0xe3eee8, 0x7f9585, 0.42); parkScene.add(skyFill);   // sky above, earthy bounce below: shapes get a natural top-to-bottom gradient and shadows keep detail
 sun.position.set(13, 12, 10); sun.castShadow = true;   // low sun → long soft shadows falling up-left
 sun.shadow.mapSize.set(innerWidth < 900 ? 1024 : 2048, innerWidth < 900 ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -21, right: 21, top: 21, bottom: -21, near: 1, far: 70 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.shadow.radius = 9; sun.shadow.blurSamples = 16;   // very soft edges (VSM)
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.2;   // soft-edged but clearly shaped (PCF)
 // lighter shadows: part of the sunlight comes from a twin light that casts no shadow, so shaded areas aren't too dark
 const sunFill = new THREE.DirectionalLight(0xfff4e4, 0.7); sunFill.position.copy(sun.position); parkScene.add(sunFill); parkScene.add(sunFill.target);
 parkScene.add(sun); parkScene.add(sun.target);
 // rim light from behind so creature silhouettes and surfaces read clearly
-const rimLight = new THREE.DirectionalLight(0xdff4ff, 1.1); rimLight.position.set(6, 9, -16); parkScene.add(rimLight);
+const rimLight = new THREE.DirectionalLight(0xe4f2f0, 0.35); rimLight.position.set(6, 9, -16); parkScene.add(rimLight);
+// soft dark disc used as a contact shadow / ambient occlusion under things that touch the ground (one shared texture + material: cheap)
+const AO_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(38,52,44,0.62)'); gr.addColorStop(0.45, 'rgba(38,52,44,0.32)'); gr.addColorStop(1, 'rgba(38,52,44,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const AO_MAT = new THREE.MeshBasicMaterial({ map: AO_TEX, transparent: true, depthWrite: false, opacity: 0.68, fog: false });
+const AO_GEO = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const PCMAT = new Map();   // softer-glossy versions of creature materials for the island
 function parkMat(m) {
   if (m === EYE_MAT) return m;
-  if (!PCMAT.has(m)) { const c = m.clone(); c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = 0.62 - PCOL.cGloss * 0.5; c.envMapIntensity = 0.85; c.emissive = m.color.clone().multiplyScalar(0.05); jellyfy(c, c.color); PCMAT.set(m, c); }
+  if (!PCMAT.has(m)) { const c = m.clone(); c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = PCOL.cRough; c.envMapIntensity = 0.55; c.emissive = m.color.clone().multiplyScalar(0.035); jellyfy(c, c.color); c.userData.rim.multiplyScalar(PCOL.cRim); PCMAT.set(m, c); }
   return PCMAT.get(m);
 }
 /* ---- island palette (editable from the COLOR panel) ---- */
 const PCOL_DEFAULT = {   // 2026.11.19 정한 색
-  sky1:'#90B3D5', sky2:'#86E3B6', ground:'#CFFDDC', side:'#8EC2BE', path:'#CCD7BE', pond:'#9ADEFB',
-  tree1:'#AAFCCD', tree2:'#9DE6BB', tree3:'#BEEED1', trunk:'#AFA9A1', bench:'#C9B8C2', rock:'#EFFEFB',
-  glow:'#BAF9FE', exposure:0.78, shadow:0.4, cLight:0.14, cGloss:0.65 };
+  // 2026.12.03: the HISTORY film's look — soft mint ground, sage hills, warm hazy sky, matte clay, clear cool shadows
+  // 2026.12.08 values tuned by the owner in the COLOR panel (v2)
+  sky1:'#90CFD0', sky2:'#F0FFF9', ground:'#8EC2B5', side:'#83DDAE', path:'#CFE5C7', pond:'#65B3AF',
+  tree1:'#83B49B', tree2:'#79A08C', tree3:'#9CBFA7', trunk:'#A19987', bench:'#B9B49D', rock:'#E5F6CD',
+  glow:'#D6FFE8', exposure:0.93, shadow:0.5, cLight:0.05, cGloss:0.18,
+  sun:2.2, sky:1.19, env:0.35, soft:3, ao:0.58, glowAmt:1.41, fogAmt:1, cRough:0.2, cRim:0 };
 let PCOL = { ...PCOL_DEFAULT };
 // colours are final now: everyone sees PCOL_DEFAULT (the old COLOR panel and its saved tweaks are no longer used)
 const PM = {};   // key -> material
-const GLOSS = { ground:0.5, side:0.4, path:0.32, trunk:0.38, bench:0.3, rock:0.28 };   // lower = shinier
-const pmat = key => PM[key] || (PM[key] = new THREE.MeshStandardMaterial({ color: PCOL[key], roughness: GLOSS[key] ?? 0.4, metalness: 0, envMapIntensity: 1.25 }));
+const GLOSS = { ground:0.95, side:0.9, path:0.94, trunk:0.88, bench:0.6, rock:0.9 };   // matte clay / rough stone; the bench is satin
+const pmat = key => PM[key] || (PM[key] = new THREE.MeshStandardMaterial({ color: PCOL[key], roughness: GLOSS[key] ?? 0.9, metalness: 0, envMapIntensity: 0.6 }));
 function grassTex() {
   const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
   const rg = g.createRadialGradient(S / 2, S / 2, 20, S / 2, S / 2, S / 2); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.75, '#f1f3f2'); rg.addColorStop(1, '#d6dfda');
@@ -1832,9 +1845,12 @@ function applyParkColors() {
   (PM._glow || []).forEach(m => m.color.set(PCOL.glow));
   if (parkDots) parkDots.material.color.set(PCOL.glow);
   if (hexMat) hexMat.color.set(PCOL.glow);
-  { const tot = 0.9 + PCOL.shadow * 2.4; sun.intensity = tot * 0.6; sunFill.intensity = tot * 0.4; }
+  sun.intensity = PCOL.sun; sunFill.intensity = 0;   // all sunlight casts shadow
+  skyFill.intensity = PCOL.sky; parkScene.environmentIntensity = PCOL.env; sun.shadow.radius = PCOL.soft; AO_MAT.opacity = PCOL.ao;
+  if (portal) portal.userData.disc.material.opacity = 0.5 * PCOL.glowAmt;
+  if (parkDots) parkDots.material.opacity = 0.4 * PCOL.glowAmt;
   const white = new THREE.Color('#ffffff');
-  PCMAT.forEach((c, m) => { c.color.copy(m.color).lerp(white, PCOL.cLight); c.roughness = 0.62 - PCOL.cGloss * 0.5; c.userData.rim && c.userData.rim.copy(c.color).offsetHSL(0, 0.1, 0.12); });
+  PCMAT.forEach((c, m) => { c.color.copy(m.color).lerp(white, PCOL.cLight); c.roughness = PCOL.cRough; c.userData.rim && c.userData.rim.copy(c.color).offsetHSL(0, 0.1, 0.12).multiplyScalar(PCOL.cRim); });
   document.body.style.setProperty('--psky1', PCOL.sky1); document.body.style.setProperty('--psky2', PCOL.sky2);
 }
 let portal = null, portalArmed = false, portalGoing = false;
@@ -1854,6 +1870,13 @@ function buildIsland() {
   const add = (m, cast = true, recv = true) => { m.castShadow = cast; m.receiveShadow = recv; return m; };
   // ---- island: soft grass top, rounded grass lip, layered cliff ----
   const gTop = pmat('ground');
+  // subtle surface variation on the lawn: soft, large tonal patches + fine grain (multiplies the chosen grass colour, so the colour panel still works)
+  if (!gTop.map) { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 512);
+    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 46; i++) { const x = rnd() * 512, y = rnd() * 512, r = 40 + rnd() * 90, gr = g.createRadialGradient(x, y, 0, x, y, r), d = rnd() < 0.6;
+      gr.addColorStop(0, d ? 'rgba(150,165,140,0.16)' : 'rgba(255,255,240,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    const im = g.getImageData(0, 0, 512, 512), px = im.data; for (let i = 0; i < px.length; i += 4) { const n = (rnd() - 0.5) * 10; px[i] += n; px[i + 1] += n; px[i + 2] += n; } g.putImageData(im, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; gTop.map = t; gTop.needsUpdate = true; }
   const top = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.6, 96), [pmat('side'), gTop, pmat('side')]); top.position.y = -0.3; top.receiveShadow = true; parkWorld.add(top);
   const lip = add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.32, 14, 120), pmat('ground')), false, true); lip.rotation.x = Math.PI / 2; lip.position.y = -0.2; parkWorld.add(lip);
   if (!PM.side2) PM.side2 = new THREE.MeshStandardMaterial({ roughness: 0.4, envMapIntensity: 1.1 });
@@ -1862,10 +1885,10 @@ function buildIsland() {
   const band3 = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.78, R * 0.55, 1.2, 96), pmat('side')); band3.position.y = -4.05; parkWorld.add(band3);
   // shadow catcher (light) and soft SF hex grid
   const ht = hexTexture(); ht.repeat.set(R * 2 / 3.2, R * 2 / 3.2 * 256 / 222);
-  hexMat = new THREE.MeshBasicMaterial({ color: PCOL.glow, map: ht, transparent: true, opacity: 0.12, depthWrite: false, toneMapped: false });
+  hexMat = new THREE.MeshBasicMaterial({ color: PCOL.glow, map: ht, transparent: true, opacity: 0.05, depthWrite: false, toneMapped: false });
   const grid = new THREE.Mesh(new THREE.CircleGeometry(R - 0.2, 96), hexMat); grid.rotation.x = -Math.PI / 2; grid.position.y = 0.006; parkWorld.add(grid);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.33, 0.05, 8, 160), gmat(1)); rim.rotation.x = Math.PI / 2; rim.position.y = -0.2; parkWorld.add(rim);
-  const halo = new THREE.Mesh(new THREE.RingGeometry(R + 0.3, R + 1.5, 96), gmat(0.16, true)); halo.rotation.x = -Math.PI / 2; halo.position.y = -0.25; parkWorld.add(halo);
+  const halo = new THREE.Mesh(new THREE.RingGeometry(R + 0.3, R + 1.5, 96), gmat(0.07, true)); halo.rotation.x = -Math.PI / 2; halo.position.y = -0.25; parkWorld.add(halo);
   // ---- pebble path: round, flat, slightly uneven stones ----
   const dummy = new THREE.Object3D();
   let pseed = 11; const pr = () => (pseed = (pseed * 16807) % 2147483647) / 2147483647;
@@ -1892,7 +1915,7 @@ function buildIsland() {
     g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 5;
     for (let s = 0; s < 3; s++) { g.beginPath(); for (let i = 0; i <= 60; i++) { const tt = i / 60, a = s * 2.094 + tt * 4.2, r = 18 + tt * 100; g.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.stroke(); }
     return new THREE.CanvasTexture(c); })();
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.9, 64), new THREE.MeshBasicMaterial({ color: PCOL.glow, map: swirlT, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.9, 64), new THREE.MeshBasicMaterial({ color: PCOL.glow, map: swirlT, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   disc.rotation.x = -Math.PI / 2; disc.position.y = 0.05; PM._glow.push(disc.material); portal.add(disc);
   const h1 = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.035, 6, 6), gmat(0.9)); h1.rotation.x = Math.PI / 2; h1.position.y = 0.06; portal.add(h1);
   const h2 = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.03, 6, 6), gmat(0.7)); h2.rotation.x = Math.PI / 2; h2.position.y = 0.4; portal.add(h2);
@@ -1907,7 +1930,7 @@ function buildIsland() {
   PM._glow.push(sparks.material); sparks.userData.spd = ss; portal.add(sparks);
   Object.assign(portal.userData, { disc, h1, h2, sparks, beam });
   // ---- pond with a ring of smooth stones and a little fence ----
-  const pond = new THREE.Mesh(new THREE.CircleGeometry(2.0, 64), new THREE.MeshStandardMaterial({ color: PCOL.pond, roughness: 0.06, metalness: 0.15, envMapIntensity: 1.6 })); PM.pond = pond.material;
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(2.0, 64), new THREE.MeshStandardMaterial({ color: PCOL.pond, roughness: 0.12, metalness: 0, envMapIntensity: 1.3 })); PM.pond = pond.material;
   pond.rotation.x = -Math.PI / 2; pond.position.set(-10.69, 0.03, 5.48); pond.receiveShadow = true; parkWorld.add(pond); obstacles.push({ x: -10.69, z: 5.48, r: 2.35 });
   const pstones = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 14, 10), pmat('rock'), 18);
   for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; dummy.position.set(-10.69 + Math.cos(a) * 2.18, 0.06, 5.48 + Math.sin(a) * 2.18);
@@ -1924,9 +1947,9 @@ function buildIsland() {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6;
     const trunk = add(new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.32 * s, 1.7 * s, 10), pmat('trunk'))); trunk.position.y = 0.85 * s; g.add(trunk);
     const root = add(new THREE.Mesh(new THREE.CylinderGeometry(0.42 * s, 0.5 * s, 0.14, 10), pmat('trunk'))); root.position.y = 0.07; g.add(root);
-    if (!PM[key + 'f']) PM[key + 'f'] = new THREE.MeshStandardMaterial({ color: PCOL[key], roughness: 0.48, envMapIntensity: 1.2 });
+    if (!PM[key + 'f']) PM[key + 'f'] = new THREE.MeshStandardMaterial({ color: PCOL[key], roughness: 0.92, envMapIntensity: 0.5 });   // matte foliage
     [[0, 2.35, 0, 1.15], [0.62, 2.05, 0.25, 0.8], [-0.55, 2.1, -0.2, 0.85], [0.1, 2.0, -0.62, 0.75], [-0.15, 2.95, 0.15, 0.7]].forEach(([cx, cy, cz, r]) => {
-      const b = add(new THREE.Mesh(new THREE.SphereGeometry(r * s, 22, 16), PM[key + 'f'])); b.position.set(cx * s, cy * s, cz * s); g.add(b); });
+      const b = add(new THREE.Mesh(new THREE.SphereGeometry(r * s * 1.06, 22, 16), PM[key + 'f'])); b.position.set(cx * s, cy * s, cz * s); bendNormals(b.geometry, b.position, new THREE.Vector3(0, 2.4 * s, 0), 0.62); g.add(b); });   // one soft canopy mass, not separate balls
     parkWorld.add(g); obstacles.push({ x, z, r: 0.75 * s });
   };
   [[9, -6, 1.2, 'tree1'], [11, 1, 1, 'tree2'], [6.5, -10.5, 0.9, 'tree3'], [-5, -10.5, 1.15, 'tree1'], [-11, -3, 1, 'tree2'],
@@ -1934,7 +1957,7 @@ function buildIsland() {
   // bushes
   [[2.6, -9.2], [-1.2, -9.4], [9.6, 4.3], [-10.3, -6.8], [1.8, 12.2], [-12.2, 1.4]].forEach(([x, z], i) => {
     const g = new THREE.Group(); g.position.set(x, 0, z);
-    [[0, 0.42, 0, 0.55], [0.45, 0.32, 0.1, 0.42], [-0.42, 0.3, -0.05, 0.4]].forEach(([cx, cy, cz, r]) => { const b = add(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), PM[['tree2', 'tree3', 'tree1'][i % 3] + 'f'])); b.position.set(cx, cy, cz); g.add(b); });
+    [[0, 0.42, 0, 0.55], [0.45, 0.32, 0.1, 0.42], [-0.42, 0.3, -0.05, 0.4]].forEach(([cx, cy, cz, r]) => { const b = add(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), PM[['tree2', 'tree3', 'tree1'][i % 3] + 'f'])); b.position.set(cx, cy, cz); bendNormals(b.geometry, b.position, new THREE.Vector3(0, 0.3, 0), 0.6); g.add(b); });
     parkWorld.add(g); obstacles.push({ x, z, r: 0.8 });
   });
   // ---- wooden benches with slats and gaps ----
@@ -1966,10 +1989,10 @@ function buildIsland() {
   const dish = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 6, 40), gmat(0.9)); dish.position.y = 3.6; dish.rotation.x = Math.PI / 2; beacon.add(dish); beacon.dish = dish;
   parkWorld.add(beacon); obstacles.push({ x: -12, z: -6.5, r: 0.5 });
   // drifting light particles + satellites
-  const N = 110, pos = new Float32Array(N * 3), spd = new Float32Array(N);
+  const N = 60, pos = new Float32Array(N * 3), spd = new Float32Array(N);
   for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * R; pos[i * 3] = Math.cos(a) * d; pos[i * 3 + 1] = 1 + Math.random() * 8; pos[i * 3 + 2] = Math.sin(a) * d; spd[i] = 0.25 + Math.random() * 0.5; }
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  parkDots = new THREE.Points(pg, new THREE.PointsMaterial({ color: PCOL.glow, size: 0.14, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  parkDots = new THREE.Points(pg, new THREE.PointsMaterial({ color: PCOL.glow, size: 0.1, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   parkDots.userData.spd = spd; parkWorld.add(parkDots);
   for (let i = 0; i < 3; i++) {
     const g = new THREE.Group();
@@ -1994,27 +2017,73 @@ function animateIsland(dt, t) {
     parkDots.geometry.attributes.position.needsUpdate = true; }
   sats.forEach(o => { const a = t * o.sp + o.ph; o.g.position.set(Math.cos(a) * o.r, o.y + Math.sin(t * 0.8 + o.ph) * 0.3, Math.sin(a) * o.r); o.g.rotation.y = t * 0.6; });
   if (portal) { const u = portal.userData; u.disc.rotation.z = -t * 0.9; u.h1.rotation.z = Math.PI / 6 + t * 0.35; u.h2.rotation.z = -t * 0.7; u.h2.position.y = 0.4 + Math.sin(t * 1.6) * 0.15;
-    u.beam.material.opacity = 0.28 + Math.sin(t * 2.2) * 0.08;
+    u.beam.material.opacity = (0.12 + Math.sin(t * 2.2) * 0.04) * PCOL.glowAmt;   // soft column of light, not a white haze
     const p = u.sparks.geometry.attributes.position.array, s = u.sparks.userData.spd; for (let i = 0; i < s.length; i++) { p[i * 3 + 1] += s[i] * dt; if (p[i * 3 + 1] > 3.6) p[i * 3 + 1] = 0; } u.sparks.geometry.attributes.position.needsUpdate = true; }
   if (beacon) { beacon.lamp.scale.setScalar(0.8 + Math.max(0, Math.sin(t * 3)) * 0.6); beacon.dish.rotation.z = t * 0.8; }
 }
+/* ---- layered soft shading (2026.12.08) ----
+   bendNormals: canopy spheres take normals pointing out from the whole canopy's centre → the cluster shades as ONE soft mass.
+   envShade: small additions to the standard material (no new lights, no post-processing):
+     · normal-based gradient — top faces a touch warmer/lighter, undersides cooler/darker (sky above, green bounce below)
+     · gentle world-space tonal variation (foliage clumps, wood grain, stone)
+     · height-based occlusion — trunks, benches, rocks, posts darken softly where they meet the ground
+     · foliage: faint warm light passing through leaves on the side away from the sun */
+function bendNormals(geo, off, centre, k) {
+  const p = geo.attributes.position, n = geo.attributes.normal, v = new THREE.Vector3(), m = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).add(off).sub(centre).normalize(); m.fromBufferAttribute(n, i).multiplyScalar(1 - k).addScaledVector(v, k).normalize(); n.setXYZ(i, m.x, m.y, m.z); }
+  n.needsUpdate = true;
+}
+const ENV_GLSL = {
+  leaf:  'diffuseColor.rgb *= 0.93 + en(vEW * 0.9) * 0.12; diffuseColor.rgb *= mix(vec3(0.80, 0.87, 0.88), vec3(1.05, 1.04, 0.97), up);',
+  wood:  'diffuseColor.rgb *= 0.92 + en(vec3(vEW.x * 5.0, vEW.y * 0.8, vEW.z * 5.0)) * 0.14; diffuseColor.rgb *= mix(0.7, 1.0, smoothstep(0.0, 0.6, vEW.y)); diffuseColor.rgb *= mix(0.9, 1.03, up);',
+  stone: 'diffuseColor.rgb *= 0.95 + en(vEW * 2.5) * 0.08; diffuseColor.rgb *= mix(0.78, 1.0, smoothstep(0.0, 0.45, vEW.y)); diffuseColor.rgb *= mix(0.9, 1.03, up);',
+  side:  'diffuseColor.rgb *= mix(0.68, 1.0, smoothstep(-5.0, -0.2, vEW.y)); diffuseColor.rgb *= 0.95 + en(vEW * 0.6) * 0.08;'
+};
+function envShade(m, kind) {
+  if (!m || m.userData.envShade) return; m.userData.envShade = kind;
+  m.customProgramCacheKey = () => 'env-' + kind;
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEW;\nvarying vec3 vEN;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n  wp = instanceMatrix * wp;\n#endif\n  vEW = (modelMatrix * wp).xyz; vEN = normalize(mat3(modelMatrix) * objectNormal); }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vEW;
+varying vec3 vEN;
+float eh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float en(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(eh(i), eh(i + vec3(1.0, 0.0, 0.0)), f.x), mix(eh(i + vec3(0.0, 1.0, 0.0)), eh(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(eh(i + vec3(0.0, 0.0, 1.0)), eh(i + vec3(1.0, 0.0, 1.0)), f.x), mix(eh(i + vec3(0.0, 1.0, 1.0)), eh(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float up = normalize(vEN).y * 0.5 + 0.5; ' + ENV_GLSL[kind] + ' }')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (kind === 'leaf'
+        ? '{ float tr = pow(max(0.0, dot(normalize(vEN), -normalize(vec3(13.0, 12.0, 10.0)))), 1.5); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 1.05, 0.8) * tr * 0.10; }' : ''));
+  };
+  m.needsUpdate = true;
+}
 /* ---- COLOR panel ---- */
 const PCOL_LABEL = { sky1:'하늘 위', sky2:'하늘 아래', ground:'잔디', side:'섬 옆면', path:'길·패드', pond:'연못', tree1:'나무 1', tree2:'나무 2', tree3:'나무 3', trunk:'줄기', bench:'벤치', rock:'바위·기둥', glow:'빛(SF 라인)' };
+const PSLIDE = [   // [key, label, min, max, step]
+  ['exposure','전체 밝기',0.6,1.6,0.01], ['sun','햇빛 세기',0.5,4,0.05], ['sky','하늘빛(그림자 밝기)',0,1.5,0.01], ['env','반사광',0,1,0.01],
+  ['soft','그림자 부드러움',0,10,0.1], ['ao','발밑 그림자 진하기',0,1,0.01], ['glowAmt','포탈·빛 효과',0,1.5,0.01], ['fogAmt','먼 곳 흐림',0,1,0.01],
+  ['cLight','캐릭터 밝게',0,0.5,0.01], ['cRough','캐릭터 무광(높을수록 매트)',0.1,1,0.01], ['cRim','캐릭터 테두리 빛',0,1.5,0.01] ];
 function buildColorPanel() {
   const box = $('#pcolRows');
-  box.innerHTML = Object.keys(PCOL_LABEL).map(k => `<label class="pc-row"><input type="color" data-k="${k}" value="${PCOL[k]}"><span>${PCOL_LABEL[k]}</span></label>`).join('')
-    + `<label class="pc-row wide"><span>밝기</span><input type="range" min="0.6" max="1.6" step="0.01" data-k="exposure" value="${PCOL.exposure}"></label>`
-    + `<label class="pc-row wide"><span>캐릭터 그림자</span><input type="range" min="0" max="1" step="0.01" data-k="shadow" value="${PCOL.shadow}"></label>`
-    + `<label class="pc-row wide"><span>캐릭터 밝기</span><input type="range" min="0" max="0.5" step="0.01" data-k="cLight" value="${PCOL.cLight}"></label>`
-    + `<label class="pc-row wide"><span>캐릭터 윤기</span><input type="range" min="0" max="1" step="0.01" data-k="cGloss" value="${PCOL.cGloss}"></label>`;
+  box.innerHTML = '<div class="pc-sec">색상</div>' + Object.keys(PCOL_LABEL).map(k => `<label class="pc-row"><input type="color" data-k="${k}" value="${PCOL[k]}"><span>${PCOL_LABEL[k]}</span><em>${PCOL[k].toUpperCase()}</em></label>`).join('')
+    + '<div class="pc-sec">빛 · 그림자 · 재질</div>'
+    + PSLIDE.map(([k, l, a, b, s]) => `<label class="pc-row wide"><span>${l}<em>${(+PCOL[k]).toFixed(2)}</em></span><input type="range" min="${a}" max="${b}" step="${s}" data-k="${k}" value="${PCOL[k]}"></label>`).join('');
   box.querySelectorAll('input[type=range]').forEach(paint);
-  box.oninput = e => { const k = e.target.dataset.k; if (!k) return; if (e.target.type === 'range') paint(e.target); PCOL[k] = e.target.type === 'range' ? parseFloat(e.target.value) : e.target.value; applyParkColors(); try { localStorage.setItem('tong-park-colors', JSON.stringify(PCOL)); } catch {} };
+  box.oninput = e => { const k = e.target.dataset.k; if (!k) return; const num = e.target.type === 'range'; if (num) paint(e.target);
+    PCOL[k] = num ? parseFloat(e.target.value) : e.target.value;
+    const em = e.target.closest('.pc-row').querySelector('em'); if (em) em.textContent = num ? PCOL[k].toFixed(2) : PCOL[k].toUpperCase();
+    applyParkColors(); try { localStorage.setItem('tong-park-colors', JSON.stringify(PCOL)); } catch {} };
+}
+function parkPrompt() {
+  const v = {}; Object.keys(PCOL_LABEL).forEach(k => v[k] = PCOL[k].toUpperCase()); PSLIDE.forEach(([k]) => v[k] = +(+PCOL[k]).toFixed(2));
+  return 'PARK 색상·조명 값이야. 이 값을 PARK 기본값(PCOL_DEFAULT)으로 적용해줘. 다른 건 건들지 마.\n' + JSON.stringify(v, null, 1);
 }
 $('#pcolBtn').addEventListener('click', () => $('#pcolPanel').classList.toggle('on'));
 $('#pcolClose').addEventListener('click', () => $('#pcolPanel').classList.remove('on'));
 $('#pcolReset').addEventListener('click', () => { PCOL = { ...PCOL_DEFAULT }; try { localStorage.removeItem('tong-park-colors'); } catch {} buildColorPanel(); applyParkColors(); });
 $('#pcolCopy').addEventListener('click', async () => {
-  const txt = JSON.stringify(PCOL);
+  const txt = parkPrompt();
   try { await navigator.clipboard.writeText(txt); toast('COPIED'); }
   catch { const ta = $('#pcolText'); ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); toast('값을 길게 눌러 복사하세요'); }
 });
@@ -2036,9 +2105,10 @@ function legCount(p) { return rule(p.shape).clones - 1; }
 function makeActor(a, isPlayer) {
   const c = spawnFrom(a); c.shadow.visible = false; c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = m.material !== EYE_MAT; m.material = parkMat(m.material); } }); c.calm = 0; c.bodyJelly = TUNE.bodyJelly;
   const wrap = new THREE.Group(); wrap.add(c.holder); wrap.scale.setScalar(PARK.scale); parkWorld.add(wrap);
+  const cblob = new THREE.Mesh(AO_GEO, AO_MAT); cblob.renderOrder = 1; parkWorld.add(cblob);   // contact shadow right under the creature
   c.mover.rotation.set(0, 0, 0);
   const legs = legCount(a.p);
-  const ac = { a, c, wrap, isPlayer, name: a.name || '—', legs,
+  const ac = { a, c, wrap, cblob, isPlayer, name: a.name || '—', legs,
     x: 0, z: 0, heading: Math.random() * Math.PI * 2, vx: 0, vz: 0,
     speed: (legs <= 2 ? 1.5 : 1.8 + legs * 0.22) * (a.mood === 'lazy' ? 0.55 : a.mood === 'happy' ? 1.25 : 1),
     rad: Math.max(c.size.x, c.size.z) * PARK.scale * 0.42,
@@ -2060,14 +2130,15 @@ function enterPark() {
   if (!parkBuilt) { buildIsland();
     const casters = new Set(['tree1f', 'tree2f', 'tree3f', 'trunk', 'bench', 'rock'].map(k => PM[k]).filter(Boolean));
     parkWorld.traverse(o => { if (o.isMesh || o.isInstancedMesh) o.castShadow = casters.has(o.material); });
-    parkWorld.traverse(o => { if (o.userData.blob) o.visible = false; });   // real shadows now, no painted blobs
+    parkWorld.traverse(o => { if (o.userData.blob) o.material = AO_MAT; });
+    ['tree1f', 'tree2f', 'tree3f'].forEach(k => envShade(PM[k], 'leaf')); envShade(PM.trunk, 'wood'); envShade(PM.bench, 'wood'); envShade(PM.rock, 'stone'); envShade(PM.side, 'side'); envShade(PM.side2, 'side');   // soft contact darkening under props (grounds them)
     buildColorPanel(); parkBuilt = true; }
   const sig = parkSignature();
   if (sig === parkSig && actors.length) {   // coming back: never drop the player onto the portal
     if (player && Math.hypot(player.x, player.z) < 3) { if (player.sit) standUp(player); player.x = 0; player.z = 4.2; player.vx = player.vz = 0; player.heading = Math.PI; tapTarget = null; parkCam.position.copy(camOffset(parkDist, new THREE.Vector3()).add(new THREE.Vector3(player.x, 0, player.z))); }
     portalArmed = false; return; }
   parkSig = sig;
-  actors.forEach(o => { parkWorld.remove(o.wrap); o.c.clear(); o.tag.remove(); }); actors = []; NET.rem.forEach(r => r.actor = null);
+  actors.forEach(o => { parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); }); actors = []; NET.rem.forEach(r => r.actor = null);
   // player = the creature on the CREATE screen right now
   player = makeActor({ name: $('#petName').value.trim() || 'YOU', p: { ...state }, stand: pet.stand, mood: 'basic', ry: 0, rx: 0 }, true);
   player.x = 0; player.z = 4.2; player.heading = Math.PI; portalArmed = false; actors.push(player);
@@ -2110,7 +2181,7 @@ function netLeave() {
   NET.ch = null; NET.ready = false; NET.pres = {};
   NET.rem.forEach(r => netDrop(r)); NET.rem.clear(); netCount();
 }
-function netDrop(r) { const o = r.actor; if (!o) return; parkWorld.remove(o.wrap); o.c.clear(); o.tag.remove(); actors = actors.filter(x => x !== o); r.actor = null; }
+function netDrop(r) { const o = r.actor; if (!o) return; parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); actors = actors.filter(x => x !== o); r.actor = null; }
 function netSync() {
   const live = new Set();
   for (const key in NET.pres) {
@@ -2533,11 +2604,14 @@ function parkUpdate(dt, t) {
     const S = PARK.scale; o.wrap.scale.set(S * (1 - br * 0.55), S * (1 + br), S * (1 - br * 0.55));   // keep the island scale!
     o.wrap.position.set(o.x + (o.offX || 0), (o.y || 0) + bob, o.z + (o.offZ || 0));
     o.wrap.rotation.order = 'YXZ'; o.wrap.rotation.set(pitch, o.heading + yaw, roll);
+    { const lift = (o.y || 0) + bob, d = o.rad * 2.7 * (1 - Math.min(0.5, lift * 0.6));   // shrinks & fades as it hops
+      o.cblob.visible = !(o.sit || (o.net && o.net.s)); o.cblob.position.set(o.wrap.position.x, 0.05, o.wrap.position.z); o.cblob.scale.set(d, 1, d * 0.9); }
     if (o.isPlayer && o.mv > 0.4 && sw * Math.sin(o.wph - dph) <= 0) SND.step();   // footstep sound on each step
   }
   animateIsland(dt, t);
   netTick(t);
   parkDist = lerp(parkDist, parkZoom, 1 - Math.exp(-dt * 6));
+  parkScene.fog.near = parkDist + 6 + (1 - PCOL.fogAmt) * 80; parkScene.fog.far = parkScene.fog.near + 44;   // depth haze stays on the far side at any zoom
   // camera: miniature view from above, player at lower centre
   { const k = 1 - Math.exp(-dt * 8); camYaw = lerp(camYaw, camYawT, k); camPitch = lerp(camPitch, camPitchT, k); }
   const lead = parkDist * 0.18 * (CAM_PHI0 + camPitch) / CAM_PHI0;
@@ -2572,7 +2646,6 @@ function parkUpdate(dt, t) {
     o.tag.style.transform = `translate(${(v.x + 1) / 2 * VW}px,${(1 - v.y) / 2 * CH}px) translate(-50%,-100%)`;
   }
 }
-
 /* ============ LOOP ============ */
 const vis=el=>{ const r=el.getBoundingClientRect(); return clamp((Math.min(r.bottom,VH)-Math.max(r.top,0))/VH,0,1); };
 const W={sys:0,lab:0}; let sysScale=1, labScale=1; const labAnc={x:0,y:0.5};
@@ -2647,12 +2720,12 @@ function loop(now){
     const pr=pad.getBoundingClientRect(), s=pet.viewSize();
     // phones: the creature sits in the middle of the free space between the title and the panel,
     // so it starts mid-screen and glides up when a step's panel grows taller
-    let mTop=0, mBot=0; if (MOBILE){ mTop=pr.top+96; mBot=Math.min(pr.bottom, DOM.casSide.getBoundingClientRect().top-12); if (mBot-mTop<120) mBot=mTop+120; }
+    let mTop=0, mBot=0; if (MOBILE){ mTop=pr.top+128; mBot=Math.min(pr.bottom, DOM.casSide.getBoundingClientRect().top-12); if (mBot-mTop<120) mBot=mTop+120; }
     // size stays the same in every step (based on the screen, not the free space)
     const fit=MOBILE ? Math.min(0.3*px(VH)/s.y, 0.8*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6)) : Math.min(0.62*px(pr.height)/s.y, 0.5*(pr.width/VW*WV)/Math.max(s.x,s.z,s.y*0.6));
     labScale=lerp(labScale,fit,1-Math.exp(-dt*4));
     if (MOBILE){ const half=s.y*labScale/PXW/2;                                   // half the creature's height on screen
-      let mY=mTop+(mBot-mTop)*0.62; mY=Math.min(mY, mBot-half); mY=Math.max(mY, pr.top+70+half*0.6);   // closer to the panel than to the top, never under it
+      let mY=mTop+(mBot-mTop)*0.62; mY=Math.min(mY, mBot-half); mY=Math.max(mY, pr.top+110+half*0.6);   // closer to the panel than to the top, never under it
       labMY = labMY<0 ? mY : lerp(labMY,mY,1-Math.exp(-dt*5)); }
     const sc=labScale*smooth(W.lab);
     labWrap.scale.setScalar(Math.max(1e-4,sc));
@@ -2702,7 +2775,7 @@ function loop(now){
   // nav
 
   if (curPage==='park'){
-    if (renderer.toneMapping!==THREE.NeutralToneMapping) renderer.toneMapping=THREE.NeutralToneMapping;   // clearer pastel colours on the island
+    if (renderer.toneMapping!==THREE.NeutralToneMapping) renderer.toneMapping=THREE.NeutralToneMapping;   // keeps colours true (ACES washed them grey)
     parkUpdate(dt,t); renderer.toneMappingExposure=PCOL.exposure; renderer.render(parkScene,parkCam); renderer.toneMappingExposure=1.12;
   } else {
     if (renderer.toneMapping!==THREE.ACESFilmicToneMapping) renderer.toneMapping=THREE.ACESFilmicToneMapping;
