@@ -1796,7 +1796,7 @@ const skyFill = new THREE.HemisphereLight(0xd0ebe2, 0x86a294, 0.42);   // sky fi
 sun.position.set(13, 12, 10); sun.castShadow = true;   // low sun → long soft shadows falling up-left
 sun.shadow.mapSize.set(innerWidth < 900 || LOWGPU ? 1024 : 2048, innerWidth < 900 || LOWGPU ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 23, bottom: -23, near: 1, far: 70 });
-sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.2;   // soft-edged but clearly shaped (PCF)
+sun.shadow.camera.layers.enable(2); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.2;   // soft-edged but clearly shaped (PCF)
 // lighter shadows: part of the sunlight comes from a twin light that casts no shadow, so shaded areas aren't too dark
 const sunFill = new THREE.DirectionalLight(0xfff4e4, 0.7); sunFill.position.copy(sun.position); parkScene.add(sunFill); parkScene.add(sunFill.target);
 parkScene.add(sun); parkScene.add(sun.target);
@@ -1816,7 +1816,7 @@ vec3 parkACES(vec3 c){ const mat3 I = mat3(vec3(0.59719, 0.07600, 0.02840), vec3
 // parkMat: creatures are tone-mapped with ACES like on the main page, so they keep their main-page colours
 function parkMat(m) {
   if (m === EYE_MAT) return m;
-  if (!PCMAT.has(m)) { let c; if (LOWGPU) c = m.clone(); else { c = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(c, m); c.defines = { STANDARD: '', PHYSICAL: '' }; c.sheen = 0.3; c.sheenRoughness = 0.45; c.clearcoat = 0.35; c.clearcoatRoughness = 0.3; c.sheenColor = m.color.clone().lerp(new THREE.Color('#ffffff'), 0.6); } c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = PCOL.cRough; c.envMapIntensity = 0.5; c.emissive = m.color.clone().multiplyScalar(0.035); jellyfy(c, c.color); { const j = c.onBeforeCompile; c.onBeforeCompile = (sh, r) => { j(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + PARK_ACES).replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = parkACES( gl_FragColor.rgb );'); }; c.customProgramCacheKey = () => 'jelly-park-aces'; } c.userData.rim.multiplyScalar(PCOL.cRim); PCMAT.set(m, c); }
+  if (!PCMAT.has(m)) { let c; if (LOWGPU) c = m.clone(); else { c = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(c, m); c.defines = { STANDARD: '', PHYSICAL: '' }; c.sheen = 0.3; c.sheenRoughness = 0.45; c.clearcoat = 0.35; c.clearcoatRoughness = 0.3; c.sheenColor = m.color.clone().lerp(new THREE.Color('#ffffff'), 0.6); } c.color.copy(m.color).lerp(new THREE.Color('#ffffff'), PCOL.cLight); c.roughness = PCOL.cRough; c.envMapIntensity = 0.5; c.emissive = m.color.clone().multiplyScalar(0.035); jellyfy(c, c.color); { const ck = c.customProgramCacheKey; c.customProgramCacheKey = () => (ck ? ck.call(c) : '') + '-park'; } c.userData.rim.multiplyScalar(PCOL.cRim); PCMAT.set(m, c); }
   return PCMAT.get(m);
 }
 /* ---- island palette (editable from the COLOR panel) ---- */
@@ -2244,7 +2244,7 @@ function standUp(o) {
 function legCount(p) { return rule(p.shape).clones - 1; }
 function makeActor(a, isPlayer) {
   const c = spawnFrom(a); c.shadow.visible = false; c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = m.material !== EYE_MAT; m.material = parkMat(m.material); } }); c.calm = 0; c.bodyJelly = TUNE.bodyJelly;
-  const wrap = new THREE.Group(); wrap.add(c.holder); wrap.scale.setScalar(PARK.scale); parkWorld.add(wrap);
+  const wrap = new THREE.Group(); wrap.add(c.holder); wrap.scale.setScalar(PARK.scale); parkWorld.add(wrap); wrap.userData.creature = true;
   const cblob = new THREE.Mesh(AO_GEO, AO_MAT); cblob.renderOrder = 1; parkWorld.add(cblob);   // contact shadow right under the creature
   c.mover.rotation.set(0, 0, 0);
   const legs = legCount(a.p);
@@ -2336,7 +2336,7 @@ function besideTf(x, y, z, r) {
   if (right && ax + dx + 190 > VW) right = false; if (!right && ax - dx - 190 < 0) right = true;
   return right ? `translate(${ax + dx}px,${ay}px) translate(0,-50%)` : `translate(${ax - dx}px,${ay}px) translate(-100%,-50%)`;
 }
-let parkPR = Math.min(devicePixelRatio || 1, LOWGPU ? 1 : 1.5), perfT = 0, perfAvg = 1 / 60;
+let parkPR = Math.min(devicePixelRatio || 1, LOWGPU ? 1.25 : 2), perfT = 0, perfAvg = 1 / 60;
 let shadowTick = 0;
 function parkPerf(dt) {
   if (renderer.getPixelRatio() !== parkPR) renderer.setPixelRatio(parkPR);
@@ -2463,13 +2463,18 @@ function parkRender() {
   const pr = Math.min(renderer.getPixelRatio(), LOWGPU ? 1 : 1.25);
   if (PP.w !== VW || PP.h !== CH || PP.pr !== pr) { PP.w = VW; PP.h = CH; PP.pr = pr; PP.comp.setPixelRatio(pr); PP.comp.setSize(VW, CH);
     [PP.th, PP.tv].forEach(s => s.uniforms.uRes.value.set(VW * pr, CH * pr)); }
-  if ((PP.tick = (PP.tick || 0) + 1) % 30 === 1) parkScene.traverse(o => { if ((o.isMesh || o.isPoints) && o.material && o.material.blending === THREE.AdditiveBlending) o.layers.set(1); });   // glows → overlay layer
+  if ((PP.tick = (PP.tick || 0) + 1) % 30 === 1) parkWorld.children.forEach(w => { if (w.userData.creature) w.traverse(o => o.layers.set(2)); });
+  if (PP.tick % 30 === 1) parkScene.traverse(o => { if ((o.isMesh || o.isPoints) && o.material && o.material.blending === THREE.AdditiveBlending) o.layers.set(1); });   // glows → overlay layer
   if (PP.ao.enabled) { const a = _bA.set(0, 0.1, 0).project(parkCam), b = _bB.set(0, 0.1, 0).addScaledVector(_bR.setFromMatrixColumn(parkCam.matrixWorld, 0), 2.6).project(parkCam), u = PP.ao.blendMaterial.uniforms;
     const rx = Math.abs(b.x - a.x) / 2; u.uP.value.set((a.x + 1) / 2, (a.y + 1) / 2); u.uR.value.set(rx, rx * VW / CH * 1.1); }
   PP.comp.render();
   // glows (portal, light beam, sparkles) drawn crisp on top, after the effects, so AO/blur never smudge them
   const bg = parkScene.background, au = renderer.shadowMap.autoUpdate; parkScene.background = null; renderer.shadowMap.autoUpdate = false; renderer.autoClear = false;
   renderer.clearDepth(); parkScene.overrideMaterial = DEPTH_ONLY; renderer.render(parkScene, parkCam); parkScene.overrideMaterial = null;   // depth only: trees etc. still hide the glows behind them
+  // creatures: full screen resolution, no blur, same ACES look as the ARCHIVE page
+  { const tm = renderer.toneMapping, ex = renderer.toneMappingExposure; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+    const ei = parkScene.environmentIntensity; parkScene.environmentIntensity = 0.9;   // studio-like fill light, as on the ARCHIVE cards
+    parkCam.layers.set(2); renderer.render(parkScene, parkCam); parkScene.environmentIntensity = ei; renderer.toneMapping = tm; renderer.toneMappingExposure = ex; }
   parkCam.layers.set(1); renderer.render(parkScene, parkCam); parkCam.layers.set(0);
   renderer.autoClear = true; renderer.shadowMap.autoUpdate = au; parkScene.background = bg;
 }
