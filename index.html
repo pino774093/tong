@@ -242,6 +242,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .arc{background:transparent;aspect-ratio:1;position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .arc img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .arc span{position:absolute;left:8px;bottom:6px;font-weight:700;font-variation-settings:'wght' 700;font-size:15px}
+.arc.mine{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 2px var(--white)}   /* your own creatures: light cells at the front of EVERYONE (the 3D creature is drawn behind the page, so no solid fill) */
 .arc.empty{display:grid;place-items:center;font-weight:600;font-variation-settings:'wght' 600;color:rgba(255,255,255,.7)}
 
 #toCreate{height:100vh;height:100svh;position:relative;display:flex;align-items:center;border-top:1px solid var(--line);overflow:hidden}
@@ -381,9 +382,7 @@ body.inhist .nav{z-index:60}
 .arc-tabs button{font-family:var(--cond);font-weight:800;font-variation-settings:'wght' 800;font-size:clamp(15px,1.25vw,20px);letter-spacing:.04em;padding:8px 16px;background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.7);cursor:pointer;transition:background .2s,color .2s}
 .arc-tabs button i{font-style:normal;opacity:.6;margin-left:4px}
 .arc-tabs button.on{background:var(--white);color:var(--ink)}
-.to-park{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;font-family:var(--kr);font-weight:400;font-variation-settings:'wght' 400;font-size:13px;letter-spacing:.02em;padding:6px 12px;background:var(--ink);color:var(--white);border:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
-.to-park:hover{transform:translateX(3px)}
-.to-park:hover{transform:translateX(4px)}
+.to-park{margin-left:auto;align-self:center}
 .am-free[hidden]{display:none!important}
 .page{animation:pagein .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes pagein{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -612,8 +611,9 @@ footer img{height:clamp(30px,3vw,48px);justify-self:center;display:block}
 <img class="hero-logo page-logo go-home" data-logo alt="TONG" title="HOME">
 <section id="archivePage" class="z2">
   <div class="giant" style="font-size:clamp(90px,13vw,220px)">ARCHIVE</div>
-  <div class="arc-tabs" id="arcTabs"><button data-t="mine" class="on">MINE <i id="nMine">0</i></button><button data-t="all">EVERYONE <i id="nAll">—</i></button><a href="#park" class="to-park">공원으로 →</a></div>
+  <div class="arc-tabs" id="arcTabs"><button data-t="all" class="on">EVERYONE <i id="nAll">—</i></button><button data-t="mine">MINE <i id="nMine">0</i></button></div>
   <div class="arc-grid" id="arcGrid"></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:3vw"><a href="#park" class="btn w" id="toPark" style="padding:12px 24px">PARK →</a></div>
 </section>
 </div>
 
@@ -1580,9 +1580,11 @@ $('#dice').addEventListener('click',()=>{ $('#petName').value=NAMES[Math.floor(M
 ['#petName','#ownerName'].forEach(s=>$(s).addEventListener('input',()=>{ unstamp(); updateCert(); }));
 const store={ get(){ try{ return JSON.parse(localStorage.getItem('tong-archive')||'[]'); }catch{ return []; } }, set(v){ try{ localStorage.setItem('tong-archive',JSON.stringify(v)); }catch{} } };
 let archive=store.get();
-let arcCur=-1, am=null, arcTab='mine', online=[];
+let arcCur=-1, am=null, arcTab='all', online=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const arcList=()=> arcTab==='all' ? online : archive;
+const arcAll=()=>{ const mine=new Set(archive.filter(a=>a.p).map(a=>petLook(a.p))); return archive.concat(online.filter(o=>!mine.has(petLook(o.p)))); };
+const arcList=()=> arcTab==='all' ? arcAll() : archive;
+const isMine=a=>archive.includes(a);
 /* ---- online archive (Supabase REST) ---- */
 const SB={
   h:()=>({apikey:TUNE.sbKey,'Content-Type':'application/json'}),
@@ -1596,7 +1598,7 @@ const SB={
       const rows=await r.json();
       online=rows.map(row=>{ const a=row.data&&typeof row.data.code==='string'?sanePet(unpackPet(row.data.code)):null; if(!a) return null;
         const R=rule(a.p.shape); return {...a, sid:row.id, clones:R.clones, eyes:R.eyes, size:(row.data.size|0)||null, shape:a.p.shape}; }).filter(Boolean);
-      this.last=performance.now(); $('#nAll').textContent=online.length; if (curPage==='park') parkTopUp();
+      this.last=performance.now(); $('#nAll').textContent=arcAll().length; if (curPage==='park') parkTopUp();
       if (arcTab==='all') renderArchive();
     }catch(e){ console.warn('online archive',e); $('#nAll').textContent='—'; }
     this.busy=false;
@@ -1650,7 +1652,7 @@ function openArcLive(a){
 function openArc(i){
   const a=arcList()[i]; if(!a) return;
   $('#amImg').src=a.img||''; requestAnimationFrame(()=>openArcLive(a)); $('#amNo').textContent=(a.no||'EXT')+' · '+(a.date||'');
-  $('#amName').textContent=a.name; $('#amOwner').textContent=a.owner||'—'; $('#amFree').hidden = arcTab==='all' && !ADMIN.pass;
+  $('#amName').textContent=a.name; $('#amOwner').textContent=a.owner||'—'; $('#amFree').hidden = !isMine(a) && !ADMIN.pass;
   const p=a.p||{}, f=v=>v==null?'—':(+v).toFixed(2);
   const rows=[
     ['SHAPE','',a.shape?SH_EN[a.shape]:'—'],
@@ -1661,25 +1663,26 @@ function openArc(i){
     ['EYES','h',p.eyeSize!=null?`지름 ${f(p.eyeSize)}W · 간격 ${f(p.eyeSpread)}W`:'—'],
   ];
   $('#amDl').innerHTML=rows.map(([k,c,v])=>`<dt class="${c}">${k}</dt><dd>${v}</dd>`).join('');
-  arcCur=i; const fb=$('#amFree'); fb.classList.remove('ask'); fb.querySelector('span').textContent= arcTab==='all' ? '삭제 (관리자)' : '풀어주기';
+  arcCur=i; const fb=$('#amFree'); fb.classList.remove('ask'); fb.querySelector('span').textContent= isMine(a) ? '풀어주기' : '삭제 (관리자)';
   $('#arcModal').classList.remove('freeing'); $('#arcModal').classList.add('on'); $('.am-box').scrollTop=0;
 }
 $('#arcGrid').addEventListener('click',e=>{ const c=e.target.closest('.arc[data-i]'); if(c) openArc(+c.dataset.i); });
 $('#amFree').addEventListener('click',async()=>{
   const fb=$('#amFree');
-  if (arcTab==='all'){   // admin: remove someone's creature from the online archive
-    const a=online[arcCur]; if(!a || !ADMIN.pass) return;
+  const cur=arcList()[arcCur]; if(!cur) return;
+  if (!isMine(cur)){   // admin: remove someone's creature from the online archive
+    const a=cur; if(!ADMIN.pass) return;
     if (!fb.classList.contains('ask')){ fb.classList.add('ask'); fb.querySelector('span').textContent='한 번 더 누르면 온라인에서 삭제'; return; }
     const ok=await SB.adminDelete(a.sid); if(!ok){ toast('삭제 실패 — 관리자 비밀번호 확인'); return; }
     $('#arcModal').classList.add('freeing');
-    setTimeout(()=>{ online=online.filter(x=>x!==a); $('#nAll').textContent=online.length; renderArchive(); $('#arcModal').classList.remove('on','freeing'); toast(`DELETED — ${a.name}`); SB.list(true); },1100);
+    setTimeout(()=>{ online=online.filter(x=>x!==a); $('#nAll').textContent=arcAll().length; renderArchive(); $('#arcModal').classList.remove('on','freeing'); toast(`DELETED — ${a.name}`); SB.list(true); },1100);
     return;
   }
-  const a=archive[arcCur]; if(!a) return;
+  const a=cur;
   if (!fb.classList.contains('ask')){ fb.classList.add('ask'); fb.querySelector('span').textContent='한 번 더 누르면 풀어줘요'; return; }
   $('#arcModal').classList.add('freeing');
   setTimeout(()=>{
-    archive.splice(arcCur,1); store.set(archive); renderArchive();
+    archive.splice(archive.indexOf(a),1); store.set(archive); renderArchive();
     $('#arcModal').classList.remove('on','freeing'); toast(`BYE, ${a.name}`);
   },1100);
 });
@@ -1695,8 +1698,8 @@ function spawnFrom(a){
 }
 function renderArchive(){
   arcLive.forEach(o=>{ scene.remove(o.wrap); o.c.clear(); }); arcLive.length=0;
-  const L=arcList(); $('#nMine').textContent=archive.length;
-  const items=L.map((a,i)=> a.p ? `<div class="arc" data-i="${i}"><span>${esc(a.name)}</span></div>` : `<div class="arc" data-i="${i}"><img src="${esc(a.img)}" alt=""><span>${esc(a.name)}</span></div>`);
+  const L=arcList(); $('#nMine').textContent=archive.length; $('#nAll').textContent=online.length?arcAll().length:'—';
+  const items=L.map((a,i)=> a.p ? `<div class="arc${arcTab==='all'&&isMine(a)?' mine':''}" data-i="${i}"><span>${esc(a.name)}</span></div>` : `<div class="arc${arcTab==='all'&&isMine(a)?' mine':''}" data-i="${i}"><img src="${esc(a.img)}" alt=""><span>${esc(a.name)}</span></div>`);
   while (items.length<6) items.push('<div class="arc empty">—</div>');
   $('#arcGrid').innerHTML=items.join('');
   L.forEach((a,i)=>{ if(!a.p) return; const c=spawnFrom(a); const wrap=new THREE.Group(); wrap.add(c.holder); wrap.visible=false; scene.add(wrap);
@@ -2266,17 +2269,25 @@ function freeSpot(rad) {
   return [0, 0];
 }
 function parkSignature() { return JSON.stringify([archive.map(a => a.no + a.name), online.length, state]); }
-function enterPark() {
+function parkBuildOnce() {
   if (!parkBuilt) { buildIsland();
     const casters = new Set(['tree1f', 'tree2f', 'tree3f', 'trunk', 'bench', 'rock'].map(k => PM[k]).filter(Boolean));
     parkWorld.traverse(o => { if (o.isMesh || o.isInstancedMesh) o.castShadow = casters.has(o.material); });
     parkWorld.traverse(o => { if (o.userData.blob) o.material = AO_MAT; });
     ['tree1f', 'tree2f', 'tree3f'].forEach(k => envShade(PM[k], 'leaf')); envShade(PM.trunk, 'wood'); envShade(PM.bench, 'bench'); envShade(PM.rock, 'stone'); envShade(PM.side, 'side'); envShade(PM.path, 'pad'); envShade(PM.side2, 'side');   // soft contact darkening under props (grounds them)
     buildColorPanel(); parkBuilt = true; }
+}
+let parkWarmFresh = false;   // the park was built in the background and nobody has entered yet
+function enterPark() {
+  parkBuildOnce();
   const sig = parkSignature();
+  if (sig === parkSig && actors.length && parkWarmFresh) { parkWarmFresh = false; parkJoin(); return; }   // prepared in the background: just walk in
   if (sig === parkSig && actors.length) {   // coming back: never drop the player onto the portal
     if (player && Math.hypot(player.x, player.z) < 3) { if (player.sit) standUp(player); player.x = 0; player.z = 4.2; player.vx = player.vz = 0; player.heading = Math.PI; tapTarget = null; parkCam.position.copy(camOffset(parkDist, new THREE.Vector3()).add(new THREE.Vector3(player.x, 0, player.z))); }
     portalArmed = false; return; }
+  parkPopulate(sig); parkJoin();
+}
+function parkPopulate(sig) {
   parkSig = sig;
   actors.forEach(o => { parkWorld.remove(o.wrap); parkWorld.remove(o.cblob); o.c.clear(); o.tag.remove(); }); actors = []; NET.rem.forEach(r => r.actor = null);
   // player = the user's own creature: the one on CREATE if it is one of theirs, otherwise their latest adopted one; never adopted → the CREATE creature
@@ -2298,8 +2309,25 @@ function enterPark() {
   const others = online.filter(a => !mySid.has(a.sid)).sort(() => Math.random() - 0.5).filter(once);   // creatures made by everyone
   const list = mine.concat(others, fr).slice(0, PARK.maxNPC);   // ARCHIVE creatures first; the five preset friends only fill empty spots
   list.forEach(a => { const n = makeActor({ ...a, p: { ...a.p }, stand: a.stand !== false }, false); n.look = parkLook(a.p); n.preset = fr.includes(a); const [x, z] = freeSpot(n.rad); n.x = x; n.z = z; actors.push(n); });
-  netCount(); if (NET.ready) { netSync(); netTrack(); } else netJoin();
+  netCount();
+}
+function parkJoin() {
+  if (NET.ready) { netSync(); netTrack(); } else netJoin();
   parkCam.position.set(player.x, parkDist * 0.78, player.z + parkDist * 0.62); parkCam.lookAt(player.x, 0, player.z - parkDist * 0.18);
+}
+/* ---- background warm-up: while someone is on another page, quietly build the park, spawn its creatures and compile every shader,
+   so walking into PARK doesn't freeze for a moment. One small step per idle moment. ---- */
+let parkWarmStep = 0, parkWarmBusy = false;
+function parkWarm(t) {   // called from the main loop on other pages; returns true when it drew a hidden park frame this tick
+  if (parkWarmStep >= 5 || parkWarmBusy || t < 2.5) return false;
+  const idle = cb => { parkWarmBusy = true; (window.requestIdleCallback || (f => setTimeout(f, 60)))(() => { try { cb(); } catch (e) { console.warn('park warm', e); parkWarmStep = 9; } parkWarmBusy = false; }, { timeout: 1500 }); };
+  if (parkWarmStep === 0) { idle(() => { parkBuildOnce(); parkWarmStep = 1; }); return false; }
+  if (parkWarmStep === 1) { idle(() => { if (!actors.length) { parkPopulate(parkSignature()); parkWarmFresh = true; } parkCam.position.set(player.x, parkDist * 0.78, player.z + parkDist * 0.62); parkCam.lookAt(player.x, 0, player.z - parkDist * 0.18); parkPostInit(); parkWarmStep = 2; }); return false; }
+  if (parkWarmStep === 2) { if (!PP) return false; parkWarmBusy = true;
+    (renderer.compileAsync ? renderer.compileAsync(parkScene, parkCam) : Promise.resolve()).catch(() => {}).then(() => { parkWarmStep = 3; parkWarmBusy = false; }); return false; }
+  if (parkWarmStep === 3) {   // one real frame (shadows, AO, blur, creature pass) — the page draws over it in the same tick, so nothing shows
+    parkWarmStep = 4; const tm = renderer.toneMapping; renderer.toneMapping = THREE.NeutralToneMapping; parkUpdate(0, t); parkRender(); renderer.toneMapping = tm; return true; }
+  parkWarmStep = 5; return false;
 }
 
 
@@ -3094,6 +3122,7 @@ function loop(now){
   } else {
     if (renderer.toneMapping!==THREE.ACESFilmicToneMapping) renderer.toneMapping=THREE.ACESFilmicToneMapping;
     if (renderer.getPixelRatio()!==BASE_PR) renderer.setPixelRatio(BASE_PR);
+    parkWarm(t);   // quietly prepares PARK in the background (drawn over right away)
     renderer.render(scene,camera);
   }
   if (TOUCH){ if (glFix!==DOM.glFix){ DOM.glFix=glFix; document.body.classList.toggle('glfix',glFix); } GLC.style.transform=`translate3d(0,${glFix?-OVER:scrollY-OVER}px,0)`; }   // pin the canvas to where the page is now
