@@ -242,7 +242,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .arc{background:transparent;aspect-ratio:1;position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .arc img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .arc span{position:absolute;left:8px;bottom:6px;font-weight:700;font-variation-settings:'wght' 700;font-size:15px}
-.arc.mine{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 2px var(--white)}   /* your own creatures: light cells at the front of EVERYONE (the 3D creature is drawn behind the page, so no solid fill) */
+.arc.mine span{color:var(--ink)}   /* your own creatures: light cells at the front of EVERYONE (the 3D creature is drawn behind the page, so no solid fill) */
 .arc.empty{display:grid;place-items:center;font-weight:600;font-variation-settings:'wght' 600;color:rgba(255,255,255,.7)}
 
 #toCreate{height:100vh;height:100svh;position:relative;display:flex;align-items:center;border-top:1px solid var(--line);overflow:hidden}
@@ -1689,7 +1689,7 @@ $('#amFree').addEventListener('click',async()=>{
 $('#amClose').addEventListener('click',()=>$('#arcModal').classList.remove('on'));
 $('#arcModal').addEventListener('click',e=>{ if(e.target.id==='arcModal') $('#arcModal').classList.remove('on'); });
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('#arcModal').classList.remove('on'); });
-const arcLive=[];
+const arcLive=[], ARC_BG_G=new THREE.PlaneGeometry(1,1), ARC_BG_M=new THREE.MeshBasicMaterial({color:0xffffff, toneMapped:false, depthWrite:false});
 function spawnFrom(a){
   const c=new Creature({...a.p},{stand:a.stand!==false}); c.shadow.visible=false;
   if (a.mood && MOODS[a.mood]){ c.moodKey=a.mood; c.mood={...MOODS[a.mood]}; }
@@ -1697,13 +1697,14 @@ function spawnFrom(a){
   return c;
 }
 function renderArchive(){
-  arcLive.forEach(o=>{ scene.remove(o.wrap); o.c.clear(); }); arcLive.length=0;
+  arcLive.forEach(o=>{ scene.remove(o.wrap); o.c.clear(); if (o.bg) scene.remove(o.bg); }); arcLive.length=0;
   const L=arcList(); $('#nMine').textContent=archive.length; $('#nAll').textContent=online.length?arcAll().length:'—';
   const items=L.map((a,i)=> a.p ? `<div class="arc${arcTab==='all'&&isMine(a)?' mine':''}" data-i="${i}"><span>${esc(a.name)}</span></div>` : `<div class="arc${arcTab==='all'&&isMine(a)?' mine':''}" data-i="${i}"><img src="${esc(a.img)}" alt=""><span>${esc(a.name)}</span></div>`);
   while (items.length<6) items.push('<div class="arc empty">—</div>');
   $('#arcGrid').innerHTML=items.join('');
   L.forEach((a,i)=>{ if(!a.p) return; const c=spawnFrom(a); const wrap=new THREE.Group(); wrap.add(c.holder); wrap.visible=false; scene.add(wrap);
     const cell=$(`#arcGrid .arc[data-i="${i}"]`), o={cell, c, wrap, a, ph:i*1.7, hov:false, hs:1};
+    if (cell.classList.contains('mine')){ o.bg=new THREE.Mesh(ARC_BG_G, ARC_BG_M); o.bg.renderOrder=-1; wrap.add(o.bg); wrap.remove(o.bg); scene.add(o.bg); }
     cell.addEventListener('pointerenter',()=>{ o.hov=true; c.poke(0.5); }); cell.addEventListener('pointerleave',()=>{ o.hov=false; });
     arcLive.push(o); });
 }
@@ -3079,13 +3080,14 @@ function loop(now){
   // archive creatures (breathing)
   for (const o of arcLive){
     const r=o.cell.getBoundingClientRect(), on=curPage==='archive' && r.bottom>0 && r.top<VH && r.width>0;
-    o.wrap.visible=on; if(!on) continue;
+    o.wrap.visible=on; if (o.bg) o.bg.visible=on; if(!on) continue;
     o.c.update(dt);
     o.hs=lerp(o.hs,o.hov?1.14:1,1-Math.exp(-dt*9));
     const s=o.c.size, sc=0.66*px(r.height)/Math.max(s.x,s.y,s.z)*o.hs, br=Math.sin(t*1.9+o.ph);
     o.wrap.scale.set(sc*(1-br*0.008), sc*(1+br*0.016), sc*(1-br*0.008));
     o.wrap.position.set(sx(r.left+r.width/2), sy(r.top+r.height*0.47)-s.y*sc/2, 0);
     o.c.mover.rotation.y=(o.a.ry??-0.55)+Math.sin(t*0.3+o.ph)*0.12;
+    if (o.bg){ const k=(10+1.5)/10; o.bg.scale.set(px(r.width)*k, px(r.height)*k, 1); o.bg.position.set(sx(r.left+r.width/2)*k, sy(r.top+r.height/2)*k, -1.5); }   // white card drawn in 3D, behind the creature
   }
   if (am && am.c && DOM.arcModal.classList.contains('on')){
     const cv=$('#amCanvas'), w=cv.clientWidth, h=cv.clientHeight;
